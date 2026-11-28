@@ -9,7 +9,7 @@ Deliverable 1. Owner: Ahmed Shaaban
 | Public | Fine for anyone to see | `products.csv` | Integrity (versioning). Still not in a public bucket in this lab |
 | Internal | Staff only, low harm if it leaks | `staff-directory.csv` | Authenticated access, encryption at rest |
 | Confidential | Personal data. Real harm to people or to us if it leaks | `customers.csv` | SSE-KMS, need-to-know access, logged, TLS only |
-| Restricted | Regulated: payment cards, health data, national IDs | `payments.csv`, `patients.csv` | Dedicated key, named roles only, Macie watching it, shortest retention |
+| Restricted | Regulated: payment cards, health data, national IDs | `payments.csv`, `patients.csv` | Customer managed key (`dp-lab-s3`), named roles only (designed, see [bucket-policy.md](bucket-policy.md)), Macie watching it, shortest retention |
 
 ## Who decides
 

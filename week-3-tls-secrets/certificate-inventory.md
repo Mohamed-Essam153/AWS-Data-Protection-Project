@@ -1,11 +1,11 @@
 # Certificate inventory
 
-Deliverable 13. Owner: Mohamed Essam Elbastawisy
+Deliverable 13. Owner: Ahmed Ali
 
 | Endpoint | Certificate | Issuer | Renewal | Used by | Owner |
 |---|---|---|---|---|---|
 | `<api-id>.execute-api.us-east-1.amazonaws.com` | AWS-managed | Amazon | AWS | API Gateway | AWS (shared responsibility); policy choice is ours |
-| `api.<domain>` (only if we add a domain) | ACM public, DNS validated | Amazon | ACM automatic | API Gateway custom domain | Mohamed |
+| `api.<domain>` (only if we add a domain) | ACM public, DNS validated | Amazon | ACM automatic | API Gateway custom domain | Ahmed Ali |
 | `dp-lab-db` endpoint (if RDS is on) | RDS CA | Amazon RDS | rotate CA when AWS announces | PostgreSQL clients | Ammar |
 | S3, KMS, DynamoDB, Secrets Manager, SSM endpoints | AWS-managed | Amazon | AWS | SDK calls from Lambda and CloudShell | AWS |
 

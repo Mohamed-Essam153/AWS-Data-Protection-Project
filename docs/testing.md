@@ -29,7 +29,7 @@ python -m pytest tests/unit -q
 | T07 | 1 | An upload with no encryption header still ends up SSE-KMS | `head-object` shows `aws:kms` |
 | T08 | 1 | Least privilege through the access point | analytics role can read `internal/`, gets AccessDenied on `restricted/` and on the bucket directly |
 | T09 | 1 | Access Analyzer has no active findings | `list-findings-v2` |
-| T10 | 1 | The three lifecycle rules are in place | `get-bucket-lifecycle-configuration` |
+| T10 | 1 | The four lifecycle rules are in place (incl. 180-day retention for `restricted/` and `archive/`) | `get-bucket-lifecycle-configuration` |
 | T11 | 1 | Objects carry their classification tag | `get-object-tagging` |
 | T12 | 2 | All five keys rotate every 365 days | `get-key-rotation-status` |
 | T13 | 2 | KMS lab: encrypt/decrypt works, and a disabled key can't decrypt | `DisabledException`, key re-enabled after |

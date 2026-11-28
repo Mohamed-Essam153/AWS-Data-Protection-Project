@@ -36,13 +36,13 @@ require() {
 
 account_id() { aws sts get-caller-identity --query Account --output text; }
 
-# Turns the current sign-in (SSO assumed role or IAM user) into an IAM ARN usable
+# Turns the current sign-in (IAM user, or an assumed role) into an IAM ARN usable
 # in a key policy. Refuses to run as root.
 caller_principal_arn() {
   local arn role
   arn=$(aws sts get-caller-identity --query Arn --output text)
   case "$arn" in
-    *:root) die "Don't run this as the root user. Sign in through IAM Identity Center." ;;
+    *:root) die "Don't run this as the root user. Sign in with your own IAM user." ;;
     arn:aws:iam::*:user/*) echo "$arn" ;;
     arn:aws:sts::*:assumed-role/*)
       role=$(echo "$arn" | cut -d/ -f2)

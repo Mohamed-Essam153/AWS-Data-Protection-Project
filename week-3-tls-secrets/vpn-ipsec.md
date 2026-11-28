@@ -1,6 +1,6 @@
 # VPN and IPsec (concepts)
 
-Part of deliverable 16. Owner: Mohamed Essam Elbastawisy. Nothing here is deployed: VPN connections bill by the hour.
+Part of deliverable 16. Owner: Ahmed Ali. Nothing here is deployed: VPN connections bill by the hour.
 
 ## Site-to-Site VPN
 
@@ -11,7 +11,7 @@ Part of deliverable 16. Owner: Mohamed Essam Elbastawisy. Nothing here is deploy
 
 ## Client VPN
 
-Remote access for people, based on TLS (OpenVPN). Users authenticate with certificates (mutual TLS), Active Directory, or SAML, which means it could use our Identity Center with MFA.
+Remote access for people, based on TLS (OpenVPN). Users authenticate with certificates (mutual TLS), Active Directory, or SAML, which means in production it could use a central identity provider with MFA.
 
 ## Direct Connect
 
