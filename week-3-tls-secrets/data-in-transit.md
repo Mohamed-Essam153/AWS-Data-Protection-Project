@@ -1,6 +1,6 @@
 # Data-in-transit architecture
 
-Deliverable 16. Owner: Mohamed Essam Elbastawisy
+Deliverable 16. Owner: Ahmed Ali
 
 ![Data in transit](../architecture/data-in-transit.png)
 

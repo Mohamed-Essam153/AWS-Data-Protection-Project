@@ -2,7 +2,7 @@
 
 ## Before you start
 
-- An AWS account where you sign in through IAM Identity Center with MFA. If the account is brand new, do [week 0](../week-0-setup/account-setup.md) first. Don't deploy as the root user, the script refuses to.
+- An AWS account where you sign in with your own IAM user and MFA. If the account is brand new, do [week 0](../week-0-setup/account-setup.md) first. Don't deploy as the root user, the script refuses to.
 - One region for everything. We use `us-east-1`.
 - AWS CloudShell. It already has the AWS CLI, `jq`, `zip`, `curl`, `openssl` and Python 3, and it is signed in as you, so there are no access keys to manage.
 

@@ -1,6 +1,6 @@
 # Secrets and rotation design
 
-Deliverable 14. Owner: Mohamed Essam Elbastawisy
+Deliverable 14. Owner: Ahmed Ali
 
 | Secret | Stored in | Key | Rotation | Read by |
 |---|---|---|---|---|

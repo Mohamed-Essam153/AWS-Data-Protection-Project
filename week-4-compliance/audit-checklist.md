@@ -1,6 +1,6 @@
 # Audit readiness checklist
 
-Owner: Ahmed Ali. Go through this before the final report and again before the demo.
+Owner: Mohamed Essam. Go through this before the final report and again before the demo.
 
 - [ ] Latest full test run committed in `evidence/`, no unexplained FAIL
 - [ ] Every compliance matrix row points at a test ID or a file that exists

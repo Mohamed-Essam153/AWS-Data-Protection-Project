@@ -15,4 +15,4 @@ Rough numbers for a lab of this size. Prices change and differ by region, so che
 
 Things we deliberately did **not** create: CloudHSM, Site-to-Site VPN, AWS Private CA, interface VPC endpoints. They bill by the hour or have a high monthly price, so they are covered as design only.
 
-Rule of thumb from the plan: keep the whole thing under $20/month and tear it down after the demo.
+Rule of thumb from the plan: keep the whole thing under $10/month (personal free-tier account) and tear it down after the demo.

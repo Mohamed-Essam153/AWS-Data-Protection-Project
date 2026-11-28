@@ -12,14 +12,14 @@ All data in the lab is fake, generated with Faker.
 
 | Member | Area |
 |---|---|
-| Ahmed Ali (lead) | Account setup, CloudTrail, detection (Macie, GuardDuty), DLP, compliance mapping, final report |
+| Mohamed Essam Elbastawisy (lead) | Account setup, CloudTrail, detection (Macie, GuardDuty), DLP, compliance mapping, final report |
 | Ahmed Shaaban | Data lifecycle, classification, S3 security, access reviews |
 | Ammar | KMS key design, key policies, rotation, encrypted data stores |
-| Mohamed Essam Elbastawisy | Demo API, TLS, secrets management, API protection, data in transit |
+| Ahmed Ali | Demo API, TLS, secrets management, API protection, data in transit |
 
 ## Quick start
 
-You need an AWS account where you can sign in through IAM Identity Center (see [week 0](week-0-setup/account-setup.md)). Everything else runs in AWS CloudShell.
+You need an AWS account where you sign in with your own IAM user and MFA (see [week 0](week-0-setup/account-setup.md)). Everything else runs in AWS CloudShell.
 
 ```bash
 git clone https://github.com/Mohamed-Essam153/AWS-Data-Protection-Project.git

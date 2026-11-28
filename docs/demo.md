@@ -13,12 +13,12 @@ Order: architecture, S3, KMS, API, detection, compliance. Everything runs live f
 
 | Time | Who | What to show |
 |---|---|---|
-| 0-2 | Ahmed Ali | Goal, [architecture diagram](../architecture/main-architecture.png), shared responsibility, who did what |
+| 0-2 | Mohamed Essam | Goal, [architecture diagram](../architecture/main-architecture.png), shared responsibility, who did what |
 | 2-5 | Ahmed Shaaban | Classification levels, bucket settings, `./tests/run-tests.sh T05 T08` (wrong encryption denied, access point allow/deny) |
 | 5-8 | Ammar | `./tests/run-tests.sh T07 T13` (object is `aws:kms`, disabled key can't decrypt), key policy in the console, the alarm email arriving |
-| 8-11 | Mohamed Essam | `./tests/run-tests.sh T20 T22 T23 T25 T24` (TLS policy, 401, 200, 429, 403), secret versions with `T18` |
-| 11-14 | Ahmed Ali | Macie finding on `internal/notes-export.csv` and `./scripts/remediate-misclassified.sh`, GuardDuty samples, compliance matrix, top risks |
-| 14-15 | Ahmed Ali | Limitations, what production would add, questions |
+| 8-11 | Ahmed Ali | `./tests/run-tests.sh T20 T22 T23 T25 T24` (TLS policy, 401, 200, 429, 403), secret versions with `T18` |
+| 11-14 | Mohamed Essam | Macie finding on `internal/notes-export.csv` and `./scripts/remediate-misclassified.sh`, GuardDuty samples, compliance matrix, top risks |
+| 14-15 | Mohamed Essam | Limitations, what production would add, questions |
 
 Running the test IDs instead of raw commands keeps the output short and readable on a projector. If someone asks "what does that actually run?", open [tests/run-tests.sh](../tests/run-tests.sh) and show the block.
 

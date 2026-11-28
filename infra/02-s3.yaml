@@ -116,8 +116,13 @@ Resources:
               - StorageClass: GLACIER
                 TransitionInDays: 90
             ExpirationInDays: 180
+          - Id: archive-restricted-retention
+            Status: Enabled
+            Prefix: archive/
+            ExpirationInDays: 180
           - Id: cleanup-old-versions-and-uploads
             Status: Enabled
+            ExpiredObjectDeleteMarker: true
             NoncurrentVersionExpiration:
               NoncurrentDays: 30
             AbortIncompleteMultipartUpload:
