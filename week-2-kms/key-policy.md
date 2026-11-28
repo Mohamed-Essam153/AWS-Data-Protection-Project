@@ -14,7 +14,7 @@ Deliverable 8. Owner: Ammar. Policies are inline in [01-kms.yaml](../infra/01-km
 
 **Macie's role is matched by condition, not named as principal.** The usual statement names `AWSServiceRoleForAmazonMacie` directly. That role only exists once Macie is enabled, and KMS rejects a policy naming a principal that doesn't exist. Since we deploy the keys first and Macie is optional, we use `Principal: *` with `aws:PrincipalArn` set to the role's ARN and `kms:CallerAccount` set to our account. Same effect, works in any order.
 
-**Separation of duties is real only if the roles are different.** By default `deploy.sh` puts the signed-in role in both `KeyAdminRoleArn` and `KeyUserRoleArn`, and every one of us is an administrator anyway (risk R-05), so `EnableIAMPolicies` lets us do everything. To demonstrate it properly, create two permission sets (e.g. `DPLabKeyAdmin` with KMS management only, `DPLabKeyUser` with crypto only), put their role ARNs in `config.env`, redeploy, and show that the admin role gets AccessDenied on `kms:Decrypt`.
+**Separation of duties is real only if the roles are different.** By default `deploy.sh` puts the signed-in principal (your IAM user) in both `KeyAdminRoleArn` and `KeyUserRoleArn`, and every one of us is an administrator anyway (risk R-05), so `EnableIAMPolicies` lets us do everything. To demonstrate it properly, create two IAM roles that our users can assume (e.g. `dp-lab-key-admin-role` with KMS management permissions only, `dp-lab-key-user-role` with crypto only, **neither** with AdministratorAccess), put their ARNs in `config.env`, redeploy, assume the admin role and show it gets AccessDenied on `kms:Decrypt`.
 
 ## Optional hardening
 
@@ -28,5 +28,5 @@ Condition:
 
 ## Rules
 
-- Copy role ARNs exactly. Identity Center roles have a path: `.../role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_<name>_<hash>`.
+- Copy ARNs exactly from the IAM console: users are `arn:aws:iam::<account>:user/<name>`, roles `arn:aws:iam::<account>:role/<name>`. Key policies can name users and roles, not groups.
 - Never remove `EnableIAMPolicies` or all the administrators. Getting a key back after that needs AWS Support.

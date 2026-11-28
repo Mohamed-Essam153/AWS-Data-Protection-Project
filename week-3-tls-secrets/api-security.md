@@ -1,6 +1,6 @@
 # API security controls
 
-Deliverable 15. Owner: Mohamed Essam Elbastawisy. Template: [04-app.yaml](../infra/04-app.yaml)
+Deliverable 15. Owner: Ahmed Ali. Template: [04-app.yaml](../infra/04-app.yaml)
 
 | Control | Stops | Setting | Test | Expected |
 |---|---|---|---|---|

@@ -4,9 +4,9 @@
 
 Four weeks after a short kickoff. Everyone works every week; the "owner" is the person who leads that week's deliverables.
 
-| Week | Ahmed Ali | Ahmed Shaaban | Ammar | Mohamed Essam |
+| Week | Mohamed Essam | Ahmed Shaaban | Ammar | Ahmed Ali |
 |---|---|---|---|---|
-| Kickoff | Account, Identity Center + MFA, budget, CloudTrail, repo | Fake data generator | List of keys | Sketch the demo API |
+| Kickoff | Account, IAM users + MFA, billing access, budget, CloudTrail, repo | Fake data generator | List of keys | Sketch the demo API |
 | 1 | Matrix and risk register templates, architecture v1 | **S3 and classification** | KMS stack early so S3 can use it | Lambda skeleton |
 | 2 | Matrix rows for week 1 | Access review, re-check S3 | **KMS and data stores** | Cognito, Parameter Store |
 | 3 | Macie and GuardDuty stack | Compare Macie results with our classification | Secrets key, key alarm | **TLS, secrets, API** |
@@ -16,7 +16,7 @@ Four weeks after a short kickoff. Everyone works every week; the "owner" is the 
 
 R = does it, A = signs it off, C = consulted, I = kept informed
 
-| Activity | Ahmed Ali | A. Shaaban | Ammar | M. Essam |
+| Activity | Mohamed Essam | A. Shaaban | Ammar | A. Ali |
 |---|---|---|---|---|
 | Account and repo setup | R/A | I | I | I |
 | Fake data | A | R | I | I |

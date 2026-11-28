@@ -41,7 +41,7 @@ aws s3api list-objects-v2 --bucket $DATA_BUCKET \
 }
 ```
 
-Even administrators would be denied. In real use you'd add a break-glass role to the exception. We didn't apply it because our deploy script uploads to `restricted/` as the admin role.
+Even administrators would be denied. In real use you'd add a break-glass role to the exception. We didn't apply it because our deploy script uploads to `restricted/` as an admin user, and because it would also block Macie's service-linked role from reading `restricted/`, which is exactly the data Macie has to scan. In the compliance matrix this control is marked **design only**.
 
 **Only from inside our VPC:**
 

@@ -1,6 +1,6 @@
 # Macie findings report
 
-Deliverable 17. Owner: Ahmed Ali
+Deliverable 17. Owner: Mohamed Essam
 
 ## Setup
 
