@@ -2,7 +2,7 @@
 
 **`deploy.sh` says a bucket already exists.** Bucket names are global. Change `SUFFIX`.
 
-**`dp-lab-kms` fails with "MalformedPolicyDocument".** The role ARN in `KEY_ADMIN_ROLE_ARN` / `KEY_USER_ROLE_ARN` doesn't exist or was typed wrong. Identity Center roles have a path, e.g. `arn:aws:iam::<account>:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_...`. Leave both empty and the script works it out for you.
+**`dp-lab-kms` fails with "MalformedPolicyDocument".** The role ARN in `KEY_ADMIN_ROLE_ARN` / `KEY_USER_ROLE_ARN` doesn't exist or was typed wrong. Copy it from the IAM console. A user ARN looks like `arn:aws:iam::<account>:user/<name>`; a role ARN like `arn:aws:iam::<account>:role/<name>`. (Identity Center roles, if you ever use them, have a path, e.g. `arn:aws:iam::<account>:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_...`. Leave both empty and the script works it out for you.
 
 **`dp-lab-s3` fails creating the analyzer.** There is already an account analyzer in this region. Set `CREATE_ACCESS_ANALYZER=false`.
 

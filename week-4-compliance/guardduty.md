@@ -1,6 +1,6 @@
 # GuardDuty (threats to our data)
 
-Part of deliverable 17. Owner: Ahmed Ali
+Part of deliverable 17. Owner: Mohamed Essam
 
 GuardDuty is on with S3 Protection (`S3_DATA_EVENTS`), which watches S3 data-plane activity such as GetObject and PutObject. It's in [05-detection.yaml](../infra/05-detection.yaml) and checked by T27.
 

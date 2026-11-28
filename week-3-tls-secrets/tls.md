@@ -1,6 +1,6 @@
 # TLS setup
 
-Deliverable 12. Owner: Mohamed Essam Elbastawisy
+Deliverable 12. Owner: Ahmed Ali
 
 ## What we did
 

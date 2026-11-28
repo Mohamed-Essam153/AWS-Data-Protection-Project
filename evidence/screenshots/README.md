@@ -5,12 +5,12 @@ The test reports cover almost everything. These are the few things worth a pictu
 | File | Show |
 |---|---|
 | `W0-01-root-mfa.png` | Root user security credentials: MFA assigned, no access keys |
-| `W0-02-identity-center-users.png` | Identity Center users and the DPLabTeam group |
-| `W0-02-mfa-setting.png` | Identity Center MFA: required on every sign-in |
+| `W0-02-iam-users.png` | IAM users list with the MFA column showing every user has MFA, and no access keys |
+| `W0-02-group-policies.png` | `DPLabTeam` group: AdministratorAccess plus the `RequireMFA` inline policy |
 | `W0-03-stacks.png` | CloudFormation console with the six `dp-lab-*` stacks in `CREATE_COMPLETE` / `UPDATE_COMPLETE` |
 | `W1-01-bucket-properties.png` | Data bucket Properties: versioning, default encryption, access logging |
 | `W1-02-bucket-permissions.png` | Data bucket Permissions: Block Public Access, Object Ownership, bucket policy |
-| `W1-03-lifecycle.png` | Data bucket Management: the three lifecycle rules |
+| `W1-03-lifecycle.png` | Data bucket Management: the four lifecycle rules |
 | `W1-04-access-analyzer.png` | Access Analyzer with no active findings |
 | `W2-01-kms-keys.png` | Customer managed keys list with the five `dp-lab-*` aliases |
 | `W2-02-key-policy.png` | `dp-lab-s3` key policy |

@@ -1,37 +1,54 @@
 # Week 0 - Account setup
 
-Owner: Ahmed Ali (fake data: Ahmed Shaaban)
+Owner: Mohamed Essam (fake data: Ahmed Shaaban)
 
 Most of the account is built by the templates, but a few things have to be done by hand before the first deploy, mainly because they involve the root user or people.
 
-## 1. Root user
+## 1. The account
 
-1. Sign in as root once. **Security credentials**: assign an MFA device.
+The lab runs in **one free-tier AWS account created with a team member's personal email** (the "account owner"). Only the owner knows the root password and holds the root MFA device; root is never shared.
+
+On day 1 the owner records in this file: plan type (Free / Paid / legacy 12-month free tier), credit balance, and the plan's end date, from **Billing and Cost Management > Free Tier** and **Credits**.
+
+| Item | Value |
+|---|---|
+| Plan type | _fill in_ |
+| Credits at start | _fill in_ |
+| Plan end date | _fill in_ |
+
+**Upgrade rule:** if any console page asks to upgrade the plan, stop and tell the lead. Only the account owner decides, because once credits run out charges go to a personal card. Otherwise the feature is documented as design only.
+
+## 2. Root user (account owner only)
+
+1. Sign in as root. **Security credentials**: assign an MFA device.
 2. Make sure there are no root access keys. Delete any you find.
-3. Sign out. Root is not used again except for emergencies.
+3. **Account > IAM user and role access to Billing information > Activate**, so the lead can watch costs without root.
+4. **Billing preferences**: turn on Free Tier usage alerts if offered.
+5. Sign out. Root is not used again except for emergencies.
 
-Evidence: screenshot `W0-01-root-mfa.png` (MFA assigned, no access keys).
+Evidence: `W0-01-root-mfa.png` (MFA assigned, no access keys).
 
-## 2. IAM Identity Center
+## 3. One IAM user per member, MFA enforced
 
-1. **IAM Identity Center > Enable** (same region as the lab).
-2. **Users**: one per team member. **Groups**: `DPLabTeam` with all four.
-3. **Permission sets > Create**: predefined `AdministratorAccess`, session duration 4 hours, name `DPLabAdmin`.
-4. **AWS accounts**: assign `DPLabTeam` with `DPLabAdmin`.
-5. **Settings > Authentication > Multi-factor authentication**: require MFA on every sign-in, and require users to register a device if they don't have one.
-6. Everyone signs in through the access portal URL and registers MFA.
+We use IAM users rather than IAM Identity Center. On a standalone personal account, enabling Identity Center would turn it into an AWS Organizations management account, which is more than a four-week lab needs.
 
-Evidence: `W0-02-identity-center-users.png`, `W0-02-mfa-setting.png`.
+1. **IAM > Account settings > Password policy**: at least 14 characters, mixed character types.
+2. **User groups > Create** `DPLabTeam` with `AdministratorAccess`, plus an inline policy `RequireMFA` that denies everything except setting up MFA until the user signs in with MFA (`aws:MultiFactorAuthPresent`).
+3. **Users > Create** one per member (`mohamed.essam`, `ahmed.shaaban`, `ammar`, `ahmed.ali`): console access, must change password at first sign-in, added to `DPLabTeam`. **No access keys**: all CLI work runs in CloudShell.
+4. Each member signs in, sets a new password and assigns an MFA device.
+5. Optional: an account alias so the sign-in URL doesn't show the account ID.
 
-AdministratorAccess for all four of us is more than least privilege. We accepted that for a four-week lab with MFA, CloudTrail, short sessions, a budget alert and a teardown at the end. It is risk R-05 in the [risk register](../week-4-compliance/risk-register.xlsx). In a real environment each of us would get a permission set scoped to the services we work on.
+Evidence: `W0-02-iam-users.png` (MFA column filled for every user), `W0-02-group-policies.png`.
 
-## 3. Everything else is code
+AdministratorAccess for all four of us is more than least privilege. We accepted that for a four-week lab with enforced MFA, no access keys, CloudTrail, a budget alert and removal of all IAM users at teardown. It is risk R-05 in the [risk register](../week-4-compliance/risk-register.xlsx). In production each person would get a role scoped to the services they work on, through a central identity provider.
+
+## 4. Everything else is code
 
 The rest of week 0 is in [00-foundation.yaml](../infra/00-foundation.yaml):
 
 | Item | Resource |
 |---|---|
-| Budget with 50/80/100% alerts | `MonthlyBudget` |
+| Budget with 50/80/100% alerts (`MONTHLY_BUDGET_USD`, $10 for our free-tier account) | `MonthlyBudget` |
 | CloudTrail, all regions, log file validation on | `Trail`, `TrailBucket` |
 | Where alerts go | `AlertsTopic` + email subscription |
 
@@ -39,13 +56,13 @@ Region: `us-east-1`. Naming: `dp-lab-<what>`, buckets get the team suffix. Every
 
 Checked by tests T01 (CloudTrail) and T02 (budget).
 
-## 4. Repository
+## 5. Repository
 
 - Branch protection on `main` (PR + 1 approval)
 - Secret scanning and push protection turned on
 - [.gitignore](../.gitignore) keeps out `config.env`, generated data and key material
 
-## 5. Fake data
+## 6. Fake data
 
 [tools/generate_fake_data.py](../tools/generate_fake_data.py) writes six CSV files with Faker (seeded, so the same every time):
 

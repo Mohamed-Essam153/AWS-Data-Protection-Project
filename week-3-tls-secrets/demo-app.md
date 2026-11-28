@@ -1,6 +1,6 @@
 # Demo application
 
-Owner: Mohamed Essam Elbastawisy. Template: [04-app.yaml](../infra/04-app.yaml). Code: [app/handler.py](../app/handler.py)
+Owner: Ahmed Ali. Template: [04-app.yaml](../infra/04-app.yaml). Code: [app/handler.py](../app/handler.py)
 
 ![Data in transit](../architecture/data-in-transit.png)
 

@@ -134,9 +134,9 @@ fi
 if wanted T10; then
   out=$(aws s3api get-bucket-lifecycle-configuration --bucket "$DATA_BUCKET" \
         --query 'Rules[].{id:ID,prefix:Prefix||Filter.Prefix,expireDays:Expiration.Days,noncurrentDays:NoncurrentVersionExpiration.NoncurrentDays}' --output json 2>&1)
-  [[ $(echo "$out" | jq length 2>/dev/null) == 3 && $out == *restricted-short-retention* ]] \
-    && record T10 "Lifecycle: 3 rules incl. 180-day retention for restricted/" PASS "$out" \
-    || record T10 "Lifecycle: 3 rules incl. 180-day retention for restricted/" FAIL "$out"
+  [[ $(echo "$out" | jq length 2>/dev/null) == 4 && $out == *restricted-short-retention* && $out == *archive-restricted-retention* ]] \
+    && record T10 "Lifecycle: 4 rules incl. 180-day retention for restricted/ and archive/" PASS "$out" \
+    || record T10 "Lifecycle: 4 rules incl. 180-day retention for restricted/ and archive/" FAIL "$out"
 fi
 
 if wanted T11; then

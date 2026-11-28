@@ -1,6 +1,6 @@
 # Data loss prevention plan
 
-Deliverable 18. Owner: Ahmed Ali
+Deliverable 18. Owner: Mohamed Essam
 
 There's no single DLP product on AWS. DLP here is a set of controls that prevent, detect and respond, and every one of them is already somewhere in this repo.
 
@@ -53,7 +53,7 @@ There's no single DLP product on AWS. DLP here is a set of controls that prevent
 3. Tell the data owner, log it in the risk register.
 
 **GuardDuty reports possible exfiltration**
-1. Revoke active sessions in Identity Center and disable the credentials involved.
+1. Deactivate the IAM user's console access and any access keys involved, and revoke active role sessions (IAM role > Revoke sessions).
 2. Use CloudTrail and S3 access logs to work out exactly what was read.
 3. Contain: a temporary deny in the bucket policy, or restrict the key policy.
 4. Decide on notification: GDPR Art. 33 (72 hours to the authority), HIPAA breach notification, the PCI incident procedure.
