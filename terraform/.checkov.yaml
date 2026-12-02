@@ -1,0 +1,43 @@
+# Checkov findings we accept for this lab, each with the reason. CI fails on anything
+# not listed here, so a new gap has to be fixed or consciously added below.
+framework: terraform
+quiet: true
+compact: true
+skip-check:
+  # --- by design / not applicable
+  - CKV_AWS_109   # KMS key policies use Resource "*" - in a key policy that means "this key"
+  - CKV_AWS_111   # same: key policy statements
+  - CKV_AWS_356   # same: key policy statements
+  - CKV2_AWS_22   # teammates need console access; MFA is enforced by the RequireMFA group policy
+  - CKV_AWS_273   # IAM users instead of Identity Center on purpose (standalone free-tier account), risk R-05
+  - CKV2_AWS_34   # /dp-lab/app/table-name is a plain, non-secret config value; the secret one is SecureString
+  - CKV2_AWS_57   # secret rotation is demonstrated by test T18 (new version); a rotation Lambda is design-only
+  - CKV2_AWS_51   # client certificates (mTLS) not used; callers authenticate with Cognito JWTs
+  - CKV2_AWS_53   # GET with no body or parameters - nothing to validate
+  - CKV_AWS_120   # caching would serve customer data from a cache; off on purpose
+  - CKV_AWS_225   # same
+  - CKV_AWS_237   # create_before_destroy is on the deployment, which is what gets replaced
+  - CKV2_AWS_3    # GuardDuty is per-region in a single standalone account, no organization
+  - CKV2_AWS_77   # WAF is optional (enable_waf) because it has no free tier; Log4j rule covered by KnownBadInputs when on
+  # --- cost (personal free-tier account) - recommended for production, see final report
+  - CKV_AWS_144   # cross-region replication doubles storage cost
+  - CKV2_AWS_62   # S3 event notifications not needed; Macie/GuardDuty/CloudTrail cover detection
+  - CKV_AWS_338   # 1-year log retention; 14/90 days is enough for a 4-week lab
+  - CKV2_AWS_10   # CloudTrail -> CloudWatch Logs costs per GB; trail files in S3 + Event history used instead
+  - CKV_AWS_252   # CloudTrail SNS per-log-file notifications would flood the alert inbox
+  - CKV2_AWS_31   # WAF logging adds a log destination and cost; sampled requests are enabled
+  - CKV_AWS_116   # no DLQ: the function is synchronous behind API Gateway, nothing to retry
+  - CKV_AWS_117   # Lambda outside a VPC avoids NAT gateways / interface endpoints (hourly cost)
+  - CKV_AWS_115   # new accounts may have only 10 concurrent executions; reserving some is not allowed
+  - CKV_AWS_272   # code signing needs AWS Signer profiles; out of scope
+  - CKV_AWS_173   # env vars hold names only, no secrets; Lambda encrypts them with an AWS key anyway
+  - CKV2_AWS_60   # RDS is short-lived and has no manual snapshots
+  # --- encryption choices explained in week-2-kms/encrypted-data-stores.md
+  - CKV_AWS_145   # logs/trail/artifacts/state buckets use SSE-S3 (access-log targets can't use SSE-KMS)
+  - CKV_AWS_35    # CloudTrail logs on SSE-S3 for the lab; own KMS key in a logging account in production
+  - CKV_AWS_158   # CloudWatch log groups use the default service encryption
+  - CKV_AWS_26    # SNS topic unencrypted: EventBridge can't publish to topics using the AWS managed SNS key
+  # --- supporting buckets
+  - CKV_AWS_18    # access logging is on for the data bucket; not on log/state/artifact buckets
+  - CKV_AWS_21    # versioning is on for data, artifacts and state; log buckets expire objects anyway
+  - CKV2_AWS_61   # artifacts/state buckets keep every version on purpose (rollback)
