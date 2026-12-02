@@ -24,8 +24,8 @@ You need an AWS account where you sign in with your own IAM user and MFA (see [w
 ```bash
 git clone https://github.com/Mohamed-Essam153/AWS-Data-Protection-Project.git
 cd AWS-Data-Protection-Project
-cp config.example.env config.env      # set SUFFIX, ALERT_EMAIL, OWNER
-./scripts/deploy.sh                   # ~10 minutes the first time
+cp config.example.env config.env      # set SUFFIX, ALERT_EMAIL, OWNER, TEAM_USERS
+./scripts/deploy.sh                   # installs Terraform, plans, asks, applies (~10 min first time)
 ./tests/run-tests.sh                  # writes evidence/test-report-<time>.md
 ```
 
@@ -33,16 +33,23 @@ When you are done: `./scripts/teardown.sh`. More detail in [docs/deployment.md](
 
 ## What gets deployed
 
-| Stack | Template | Contents |
-|---|---|---|
-| `dp-lab-foundation` | [00-foundation.yaml](infra/00-foundation.yaml) | CloudTrail (log file validation), SNS alerts topic, Lambda artifacts bucket, monthly budget |
-| `dp-lab-kms` | [01-kms.yaml](infra/01-kms.yaml) | 5 customer managed keys with yearly rotation, key policies, alert on key changes |
-| `dp-lab-s3` | [02-s3.yaml](infra/02-s3.yaml) | Data bucket + logs bucket, bucket policy, lifecycle rules, analytics access point, Access Analyzer |
-| `dp-lab-datastores` | [03-datastores.yaml](infra/03-datastores.yaml) | DynamoDB on our own key, optional RDS PostgreSQL with forced TLS |
-| `dp-lab-app` | [04-app.yaml](infra/04-app.yaml) | REST API (TLS 1.2+ policy, Cognito, throttling, access logs), Lambda, Secrets Manager, optional WAF |
-| `dp-lab-detection` | [05-detection.yaml](infra/05-detection.yaml) | Macie with a custom identifier, GuardDuty S3 Protection, alert rules |
+Everything is **Terraform** (one configuration in [terraform/](terraform/), state in an encrypted, versioned S3 bucket with native locking):
 
-A few settings have no CloudFormation resource (account-level Block Public Access, EBS default encryption, SecureString parameters). [scripts/deploy.sh](scripts/deploy.sh) and [scripts/post-deploy.sh](scripts/post-deploy.sh) handle those.
+| File | Week | Contents |
+|---|---|---|
+| [foundation.tf](terraform/foundation.tf) | 0 | CloudTrail (log file validation), SNS alerts topic, Lambda artifacts bucket, monthly budget |
+| [iam-team.tf](terraform/iam-team.tf) | 0 | Password policy, `DPLabTeam` group with enforced MFA, teammates' IAM users |
+| [s3.tf](terraform/s3.tf) | 1 | Account Block Public Access, data + logs buckets, bucket policy, lifecycle rules, analytics access point, Access Analyzer |
+| [data-seed.tf](terraform/data-seed.tf) | 1 | Fake data uploaded by classification (prefix + tag), DynamoDB rows |
+| [kms.tf](terraform/kms.tf) | 2 | 5 customer managed keys with yearly rotation, key policies, alert on key changes, EBS default encryption |
+| [datastores.tf](terraform/datastores.tf) | 2 | DynamoDB on our own key, optional RDS PostgreSQL with forced TLS |
+| [app.tf](terraform/app.tf) | 3 | REST API (TLS 1.2+ policy, Cognito, throttling, access logs, X-Ray), Lambda, Secrets Manager, Parameter Store, optional WAF |
+| [detection.tf](terraform/detection.tf) | 4 | Macie with a custom identifier, GuardDuty S3 Protection, alert rules |
+| [bootstrap/](terraform/bootstrap/main.tf) | - | The S3 bucket that holds the Terraform state |
+
+Every pull request runs `terraform fmt`, `terraform validate` and a [checkov](https://www.checkov.io/) security scan. Findings we accept are listed with their reason in [terraform/.checkov.yaml](terraform/.checkov.yaml).
+
+Only two things are done by hand, because they need the root user: root MFA and the account owner's first IAM user (see [week 0](week-0-setup/account-setup.md)).
 
 RDS, WAF, Macie and GuardDuty cost money, so they are off by default. Switch them on in `config.env` for the week that needs them and for the demo. See [docs/cost.md](docs/cost.md).
 
@@ -75,9 +82,9 @@ RDS, WAF, Macie and GuardDuty cost money, so they are off by default. Switch the
 ## Repository layout
 
 ```
-infra/          CloudFormation templates, one per stack
+terraform/      Terraform configuration (one file per area) + state bootstrap
 app/            Lambda handler for the demo API
-scripts/        deploy, post-deploy, teardown and helper scripts
+scripts/        deploy/teardown wrappers around Terraform, and helper scripts
 tests/          live tests (run-tests.sh) and unit tests for the Lambda
 tools/          fake data generator, link checker
 week-*/         the written deliverables, grouped by week

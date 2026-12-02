@@ -5,7 +5,7 @@ Owner: Mohamed Essam. Go through this before the final report and again before t
 - [ ] Latest full test run committed in `evidence/`, no unexplained FAIL
 - [ ] Every compliance matrix row points at a test ID or a file that exists
 - [ ] Screenshots in `evidence/screenshots/` match the list there; account IDs and emails blurred
-- [ ] Every policy we talk about is in a template in `infra/`, not only in a screenshot
+- [ ] Every policy we talk about is in Terraform in `terraform/`, not only in a screenshot
 - [ ] CloudTrail log file validation on (T01) and KMS events visible (T28)
 - [ ] Access review done twice, with reviewer and date filled in
 - [ ] Risk register owners and statuses filled; accepted risks explained

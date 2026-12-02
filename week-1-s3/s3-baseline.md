@@ -1,12 +1,12 @@
 # S3 secure baseline
 
-Deliverable 2. Owner: Ahmed Shaaban. Template: [02-s3.yaml](../infra/02-s3.yaml)
+Deliverable 2. Owner: Ahmed Shaaban. Code: [s3.tf](../terraform/s3.tf)
 
 Buckets: `dp-lab-data-<suffix>` for data, `dp-lab-logs-<suffix>` for its server access logs.
 
 | # | Control | How it's set | Why | Test |
 |---|---|---|---|---|
-| 1 | Account Block Public Access | all four settings on (`deploy.sh`) | No bucket in the account can go public, whatever its own settings | T03 |
+| 1 | Account Block Public Access | all four settings on (`aws_s3_account_public_access_block`) | No bucket in the account can go public, whatever its own settings | T03 |
 | 2 | Bucket Block Public Access | all four on | Second layer in case someone turns the account setting off | T04 |
 | 3 | Object Ownership | `BucketOwnerEnforced` (ACLs disabled) | Only policies grant access, no forgotten per-object ACLs | T04 |
 | 4 | Versioning | Enabled | Undo deletes and overwrites, survive ransomware | T04 |

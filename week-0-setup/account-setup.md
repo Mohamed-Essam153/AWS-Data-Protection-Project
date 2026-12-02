@@ -32,11 +32,18 @@ Evidence: `W0-01-root-mfa.png` (MFA assigned, no access keys).
 
 We use IAM users rather than IAM Identity Center. On a standalone personal account, enabling Identity Center would turn it into an AWS Organizations management account, which is more than a four-week lab needs.
 
-1. **IAM > Account settings > Password policy**: at least 14 characters, mixed character types.
-2. **User groups > Create** `DPLabTeam` with `AdministratorAccess`, plus an inline policy `RequireMFA` that denies everything except setting up MFA until the user signs in with MFA (`aws:MultiFactorAuthPresent`).
-3. **Users > Create** one per member (`mohamed.essam`, `ahmed.shaaban`, `ammar`, `ahmed.ali`): console access, must change password at first sign-in, added to `DPLabTeam`. **No access keys**: all CLI work runs in CloudShell.
-4. Each member signs in, sets a new password and assigns an MFA device.
-5. Optional: an account alias so the sign-in URL doesn't show the account ID.
+**By hand, once (account owner, as root):** create your own IAM user (e.g. `mohamed.essam`) with console access and the `AdministratorAccess` policy, assign it an MFA device, sign out of root and sign in with it. Terraform must not run as root, so this first user can't come from Terraform.
+
+**Everything else is Terraform** ([iam-team.tf](../terraform/iam-team.tf)), applied by the account owner's user:
+
+| Resource | What it does |
+|---|---|
+| `aws_iam_account_password_policy` | at least 14 characters, all character types, no reuse of the last 24, 90-day maximum age |
+| `aws_iam_group` `DPLabTeam` + `AdministratorAccess` | the teammates' permissions |
+| `aws_iam_group_policy` `RequireMFA` | denies everything except setting up MFA until the user has signed in with MFA (`aws:MultiFactorAuthPresent`) |
+| `aws_iam_user` + `aws_iam_user_login_profile` | one user per name in `TEAM_USERS`, one-time password, must be changed at first sign-in. **No access keys**: all CLI work runs in CloudShell |
+
+After the first deploy, `./scripts/team-passwords.sh` prints each teammate's one-time password; send each one privately. Each member signs in, sets a new password and assigns an MFA device.
 
 Evidence: `W0-02-iam-users.png` (MFA column filled for every user), `W0-02-group-policies.png`.
 
@@ -44,15 +51,15 @@ AdministratorAccess for all four of us is more than least privilege. We accepted
 
 ## 4. Everything else is code
 
-The rest of week 0 is in [00-foundation.yaml](../infra/00-foundation.yaml):
+The rest of week 0 is Terraform, in [foundation.tf](../terraform/foundation.tf) and [iam-team.tf](../terraform/iam-team.tf):
 
 | Item | Resource |
 |---|---|
-| Budget with 50/80/100% alerts (`MONTHLY_BUDGET_USD`, $10 for our free-tier account) | `MonthlyBudget` |
-| CloudTrail, all regions, log file validation on | `Trail`, `TrailBucket` |
-| Where alerts go | `AlertsTopic` + email subscription |
+| Budget with 50/80/100% alerts (`MONTHLY_BUDGET_USD`, $10 for our free-tier account) | `aws_budgets_budget.monthly` |
+| CloudTrail, all regions, log file validation on | `aws_cloudtrail.main`, `aws_s3_bucket.trail` |
+| Where alerts go | `aws_sns_topic.alerts` + email subscription |
 
-Region: `us-east-1`. Naming: `dp-lab-<what>`, buckets get the team suffix. Every resource is tagged `Owner`, `Environment=Lab`, `Project=DataProtection` by `deploy.sh`; data resources also carry `DataClassification`.
+Region: `us-east-1`. Naming: `dp-lab-<what>`, buckets get the team suffix. Every resource is tagged `Owner`, `Environment=Lab`, `Project=DataProtection`, `ManagedBy=Terraform` through the provider's `default_tags`; data resources also carry `DataClassification`.
 
 Checked by tests T01 (CloudTrail) and T02 (budget).
 
@@ -75,4 +82,4 @@ Checked by tests T01 (CloudTrail) and T02 (budget).
 | `patients.csv` | Restricted | SSNs, diagnoses |
 | `notes-export.csv` | looks Internal | support notes with card numbers pasted in. This is the mistake Macie has to find in week 4 |
 
-`post-deploy.sh` runs the generator and uploads the files. The `data/` folder is git-ignored.
+`deploy.sh` runs the generator, then Terraform uploads the files ([data-seed.tf](../terraform/data-seed.tf)). The `data/` folder is git-ignored.

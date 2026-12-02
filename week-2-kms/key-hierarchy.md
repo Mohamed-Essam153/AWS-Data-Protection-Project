@@ -1,6 +1,6 @@
 # KMS key hierarchy
 
-Deliverable 7. Owner: Ammar. Template: [01-kms.yaml](../infra/01-kms.yaml)
+Deliverable 7. Owner: Ammar. Code: [kms.tf](../terraform/kms.tf)
 
 ## Envelope encryption
 

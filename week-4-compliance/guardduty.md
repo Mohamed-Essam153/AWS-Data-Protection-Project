@@ -2,7 +2,7 @@
 
 Part of deliverable 17. Owner: Mohamed Essam
 
-GuardDuty is on with S3 Protection (`S3_DATA_EVENTS`), which watches S3 data-plane activity such as GetObject and PutObject. It's in [05-detection.yaml](../infra/05-detection.yaml) and checked by T27.
+GuardDuty is on with S3 Protection (`S3_DATA_EVENTS`), which watches S3 data-plane activity such as GetObject and PutObject. It's in [detection.tf](../terraform/detection.tf) and checked by T27.
 
 A brand new lab with four users won't produce real findings, so we generate **sample** findings with [scripts/guardduty-samples.sh](../scripts/guardduty-samples.sh). The console marks them `[SAMPLE]`. They are not incidents and we don't present them as such.
 

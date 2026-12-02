@@ -6,7 +6,54 @@ on:
   pull_request:
 
 jobs:
-  lint-and-test:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      # Each step also writes its errors as annotations, so they show on the PR.
+      - name: terraform fmt
+        run: |
+          if ! terraform fmt -check -recursive -diff > fmt.txt 2>&1; then
+            echo "::error title=terraform fmt::$(tr '\n' ' ' < fmt.txt | cut -c1-3000)"
+            cat fmt.txt; exit 1
+          fi
+
+      - name: terraform validate (main)
+        run: |
+          terraform init -backend=false -input=false > /dev/null
+          if ! terraform validate -no-color > validate.txt 2>&1; then
+            echo "::error title=terraform validate::$(tr '\n' ' ' < validate.txt | cut -c1-3000)"
+            cat validate.txt; exit 1
+          fi
+
+      - name: terraform validate (bootstrap)
+        working-directory: terraform/bootstrap
+        run: |
+          terraform init -backend=false -input=false > /dev/null
+          if ! terraform validate -no-color > validate.txt 2>&1; then
+            echo "::error title=terraform validate bootstrap::$(tr '\n' ' ' < validate.txt | cut -c1-3000)"
+            cat validate.txt; exit 1
+          fi
+
+      - name: checkov (security scan)
+        run: |
+          pip install --quiet checkov
+          if ! checkov -d . --config-file .checkov.yaml > checkov.txt 2>&1; then
+            echo "::error title=checkov::$(grep -E 'Check: |FAILED for' checkov.txt | tr '\n' ' ' | cut -c1-3000)"
+            cat checkov.txt; exit 1
+          fi
+          grep -E "Passed checks" checkov.txt
+
+  scripts-and-docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,10 +63,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install tools
-        run: pip install cfn-lint -r tests/requirements.txt
-
-      - name: Lint CloudFormation
-        run: cfn-lint infra/*.yaml
+        run: pip install -r tests/requirements.txt
 
       - name: Shellcheck
         run: shellcheck -x -S warning scripts/*.sh tests/run-tests.sh

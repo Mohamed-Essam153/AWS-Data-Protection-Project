@@ -1,6 +1,6 @@
 # Lifecycle policy
 
-Deliverable 5. Owner: Ahmed Shaaban. Rules are in `DataBucket > LifecycleConfiguration` in [02-s3.yaml](../infra/02-s3.yaml).
+Deliverable 5. Owner: Ahmed Shaaban. Rules are in `aws_s3_bucket_lifecycle_configuration.data` in [s3.tf](../terraform/s3.tf).
 
 | Rule | Applies to | What happens | Why |
 |---|---|---|---|

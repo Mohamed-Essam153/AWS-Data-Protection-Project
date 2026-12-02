@@ -16,7 +16,7 @@ The report is written from what's in this repo. Each member writes about two pag
 | 8. Compliance mapping and risks | Mohamed Essam | [compliance-matrix.xlsx](../week-4-compliance/compliance-matrix.xlsx), [risk-register.xlsx](../week-4-compliance/risk-register.xlsx) |
 | 9. Limits and what production would need | all | below |
 | Appendix A: test results | all | latest report in [evidence/](../evidence/) |
-| Appendix B: templates and policies | all | [infra/](../infra/) |
+| Appendix B: Terraform code and policies | all | [terraform/](../terraform/) |
 | Appendix C: teardown | all | [docs/teardown.md](../docs/teardown.md) |
 
 When it's done, export it as a PDF and add it to this folder.

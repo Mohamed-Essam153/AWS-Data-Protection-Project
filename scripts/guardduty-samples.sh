@@ -8,7 +8,7 @@ load_config
 load_outputs
 [[ "$GUARDDUTY_ENABLED" == "true" ]] || die "GuardDuty is off. Set ENABLE_GUARDDUTY=true and re-run deploy.sh"
 
-DET=$(stack_output dp-lab-detection DetectorId)
+DET=$GUARDDUTY_DETECTOR_ID
 aws guardduty create-sample-findings --detector-id "$DET" --finding-types \
   Policy:S3/BucketBlockPublicAccessDisabled \
   Exfiltration:S3/AnomalousBehavior \

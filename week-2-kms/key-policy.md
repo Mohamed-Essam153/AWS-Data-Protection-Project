@@ -1,6 +1,6 @@
 # Key policy design
 
-Deliverable 8. Owner: Ammar. Policies are inline in [01-kms.yaml](../infra/01-kms.yaml); the S3 key's is the fullest.
+Deliverable 8. Owner: Ammar. All five policies are built from one `aws_iam_policy_document` in [kms.tf](../terraform/kms.tf); the S3 key's is the fullest (it adds the Macie statement).
 
 | Sid | Who | Can do | Why |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Deliverable 8. Owner: Ammar. Policies are inline in [01-kms.yaml](../infra/01-km
 
 **Macie's role is matched by condition, not named as principal.** The usual statement names `AWSServiceRoleForAmazonMacie` directly. That role only exists once Macie is enabled, and KMS rejects a policy naming a principal that doesn't exist. Since we deploy the keys first and Macie is optional, we use `Principal: *` with `aws:PrincipalArn` set to the role's ARN and `kms:CallerAccount` set to our account. Same effect, works in any order.
 
-**Separation of duties is real only if the roles are different.** By default `deploy.sh` puts the signed-in principal (your IAM user) in both `KeyAdminRoleArn` and `KeyUserRoleArn`, and every one of us is an administrator anyway (risk R-05), so `EnableIAMPolicies` lets us do everything. To demonstrate it properly, create two IAM roles that our users can assume (e.g. `dp-lab-key-admin-role` with KMS management permissions only, `dp-lab-key-user-role` with crypto only, **neither** with AdministratorAccess), put their ARNs in `config.env`, redeploy, assume the admin role and show it gets AccessDenied on `kms:Decrypt`.
+**Separation of duties is real only if the roles are different.** By default Terraform puts whoever runs it (your IAM user) in both `key_admin_arn` and `key_user_arn`, and every one of us is an administrator anyway (risk R-05), so `EnableIAMPolicies` lets us do everything. To demonstrate it properly, create two IAM roles that our users can assume (e.g. `dp-lab-key-admin-role` with KMS management permissions only, `dp-lab-key-user-role` with crypto only, **neither** with AdministratorAccess), put their ARNs in `KEY_ADMIN_ARN` / `KEY_USER_ARN` in `config.env`, redeploy, assume the admin role and show it gets AccessDenied on `kms:Decrypt`.
 
 ## Optional hardening
 

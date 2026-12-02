@@ -25,7 +25,7 @@ Owner of all five: Ammar. Rotation can be set anywhere from 90 to 2560 days; a y
 | Policies and grants | `get-key-policy`, `list-grants`, compared with [key-policy.md](key-policy.md) | Ammar + lead | quarterly |
 | Rotation still on | test T12 | Ammar | quarterly |
 
-The rule is in [01-kms.yaml](../infra/01-kms.yaml):
+The rule is in [kms.tf](../terraform/kms.tf) (`aws_cloudwatch_event_rule.kms_critical_changes`):
 
 ```yaml
 EventPattern:

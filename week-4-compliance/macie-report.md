@@ -9,7 +9,7 @@ Deliverable 17. Owner: Mohamed Essam
 | Bucket | `dp-lab-data-<suffix>` |
 | Job | one-time, 100% sampling, started by [scripts/run-macie-job.sh](../scripts/run-macie-job.sh) |
 | Managed identifiers | AWS recommended set |
-| Custom identifier | `EmployeeID`, regex `EMP-\d{6}`, keywords `emp_id`, `employee` ([05-detection.yaml](../infra/05-detection.yaml)) |
+| Custom identifier | `EmployeeID`, regex `EMP-\d{6}`, keywords `emp_id`, `employee` ([detection.tf](../terraform/detection.tf)) |
 | KMS | `AllowMacieToDecrypt` in the S3 key policy, so SSE-KMS objects can be read |
 | Alerts | `dp-lab-macie-findings` rule sends findings to `dp-lab-security-alerts` |
 

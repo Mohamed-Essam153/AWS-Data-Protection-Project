@@ -27,4 +27,4 @@ aws rds describe-db-instances --db-instance-identifier dp-lab-db --query 'DBInst
 
 ## Expiry alerting
 
-EventBridge rule `dp-lab-acm-expiry` in [04-app.yaml](../infra/04-app.yaml) sends ACM's "Certificate Approaching Expiration" events to the `dp-lab-security-alerts` topic. ACM starts sending those 45 days before expiry.
+EventBridge rule `dp-lab-acm-expiry` in [app.tf](../terraform/app.tf) sends ACM's "Certificate Approaching Expiration" events to the `dp-lab-security-alerts` topic. ACM starts sending those 45 days before expiry.

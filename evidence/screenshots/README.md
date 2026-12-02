@@ -7,7 +7,7 @@ The test reports cover almost everything. These are the few things worth a pictu
 | `W0-01-root-mfa.png` | Root user security credentials: MFA assigned, no access keys |
 | `W0-02-iam-users.png` | IAM users list with the MFA column showing every user has MFA, and no access keys |
 | `W0-02-group-policies.png` | `DPLabTeam` group: AdministratorAccess plus the `RequireMFA` inline policy |
-| `W0-03-stacks.png` | CloudFormation console with the six `dp-lab-*` stacks in `CREATE_COMPLETE` / `UPDATE_COMPLETE` |
+| `W0-03-terraform-apply.png` | CloudShell: end of `./scripts/deploy.sh` with `Apply complete!` and the resource count |
 | `W1-01-bucket-properties.png` | Data bucket Properties: versioning, default encryption, access logging |
 | `W1-02-bucket-permissions.png` | Data bucket Permissions: Block Public Access, Object Ownership, bucket policy |
 | `W1-03-lifecycle.png` | Data bucket Management: the four lifecycle rules |

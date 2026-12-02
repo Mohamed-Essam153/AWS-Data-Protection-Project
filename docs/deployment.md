@@ -1,10 +1,12 @@
 # Deployment
 
+Everything is Terraform. [scripts/deploy.sh](../scripts/deploy.sh) is a thin wrapper that installs the pinned Terraform version, creates the state bucket once, generates the fake data, and runs `terraform plan` / `apply` with the values from `config.env`.
+
 ## Before you start
 
-- An AWS account where you sign in with your own IAM user and MFA. If the account is brand new, do [week 0](../week-0-setup/account-setup.md) first. Don't deploy as the root user, the script refuses to.
+- An AWS account where you sign in with your own IAM user and MFA. If the account is brand new, do [week 0](../week-0-setup/account-setup.md) first. Don't deploy as the root user; Terraform refuses to.
 - One region for everything. We use `us-east-1`.
-- AWS CloudShell. It already has the AWS CLI, `jq`, `zip`, `curl`, `openssl` and Python 3, and it is signed in as you, so there are no access keys to manage.
+- AWS CloudShell. It already has the AWS CLI, `jq`, `curl`, `unzip` and Python 3, and it is signed in as you, so there are no access keys to manage. `deploy.sh` installs Terraform into `~/.local/bin` (checksum verified).
 
 ## 1. Get the code and configure
 
@@ -22,30 +24,31 @@ The values that matter:
 | `SUFFIX` | 4-8 lowercase letters/digits. Bucket names are global, so pick something unlikely to be taken. Everyone on the team uses the same one. |
 | `ALERT_EMAIL` | Where security alerts and budget alerts go |
 | `OWNER` | Your name, ends up in the `Owner` tag |
+| `TEAM_USERS` | Teammates' IAM user names, comma separated (not the account owner's own user) |
 | `ENABLE_*` | Leave `false` for the first deploy |
 
-`config.env` is in `.gitignore`.
+`config.env` is in `.gitignore`. `scripts/lib.sh` turns each setting into a Terraform variable (`TF_VAR_*`).
 
 ## 2. Deploy
 
 ```bash
-./scripts/deploy.sh
+./scripts/deploy.sh               # plan, then asks before applying
+./scripts/deploy.sh --plan-only   # just show what would change
 ```
 
 What it does, in order:
 
-1. `dp-lab-foundation`: CloudTrail, SNS topic, artifacts bucket, budget
-2. `dp-lab-kms`: the five keys. The role you are signed in with becomes key admin and key user unless you set `KEY_ADMIN_ROLE_ARN` / `KEY_USER_ROLE_ARN`
-3. Account-level S3 Block Public Access
-4. `dp-lab-s3`: data and logs buckets, bucket policy, access point, Access Analyzer
-5. `dp-lab-datastores`: DynamoDB (and RDS if enabled)
-6. Zips [app/handler.py](../app/handler.py), uploads it, deploys `dp-lab-app`
-7. `dp-lab-detection`: Macie and GuardDuty if enabled
-8. [post-deploy.sh](../scripts/post-deploy.sh): EBS default encryption, the SecureString parameter, fake data upload, DynamoDB rows, Cognito test user
+1. Installs Terraform if needed
+2. First run only: `terraform/bootstrap` creates `dp-lab-tfstate-<suffix>`, the encrypted, versioned bucket that holds the state. Locking uses S3's native lock file, so two people can't apply at once
+3. Generates the fake CSV files ([tools/generate_fake_data.py](../tools/generate_fake_data.py))
+4. `terraform init`, `terraform plan`, then asks you to type `yes` before `terraform apply`
+5. Saves the outputs (bucket names, API URL, pool IDs) to `~/.dp-lab/outputs.env` for the tests and helper scripts
 
-Outputs (bucket names, API URL, pool IDs) are saved to `~/.dp-lab/outputs.env` in your CloudShell home. The Cognito test user's password is generated randomly and kept in `~/.dp-lab/test-user.json`, never in the repo.
+The first apply creates about 110 resources and takes around 10 minutes (RDS adds another 10).
 
 AWS sends a confirmation email for the SNS subscription. Click it, otherwise you won't get any alerts.
+
+If `TEAM_USERS` is set, get each teammate's one-time password with `./scripts/team-passwords.sh` and send it to them privately. They must change it and set up MFA at first sign-in.
 
 ## 3. Test
 
@@ -57,7 +60,7 @@ See [testing.md](testing.md). The report lands in `evidence/`.
 
 ## Turning the paid parts on and off
 
-Edit `config.env` and run `./scripts/deploy.sh` again. Only the changed stacks are updated.
+Edit `config.env` and run `./scripts/deploy.sh` again. The plan shows exactly what will be created or destroyed.
 
 | Flag | Needed for |
 |---|---|
@@ -68,9 +71,20 @@ Edit `config.env` and run `./scripts/deploy.sh` again. Only the changed stacks a
 
 If the account already has a GuardDuty detector or an Access Analyzer in the region, leave `ENABLE_GUARDDUTY=false` / set `CREATE_ACCESS_ANALYZER=false`, the existing ones work just as well for the tests.
 
+## Working with Terraform directly
+
+The wrapper is optional. With `config.env` loaded you can run any Terraform command:
+
+```bash
+source scripts/lib.sh && load_config && tf_init
+tf plan                              # same as terraform -chdir=terraform plan
+tf state list                        # every resource Terraform manages
+tf output api_url
+```
+
 ## Updating the Lambda
 
-Change [app/handler.py](../app/handler.py), run the unit tests, then `./scripts/deploy.sh`. The zip name includes a hash of the file, so CloudFormation picks up the new code.
+Change [app/handler.py](../app/handler.py), run the unit tests, then `./scripts/deploy.sh`. Terraform zips the file (`archive_file`), and the zip name includes its hash, so the function picks up the new code.
 
 ```bash
 pip install -r tests/requirements.txt
@@ -79,4 +93,4 @@ python -m pytest tests/unit -q
 
 ## Team workflow
 
-Each member works in a branch (`week-2/kms-keys`, `week-3/api-waf`, ...) and opens a pull request. The lead reviews, checks there is nothing sensitive in the diff, and merges. Details in [team.md](team.md).
+Each member works in a branch (`week-2/kms-keys`, `week-3/api-waf`, ...) and opens a pull request. GitHub Actions runs `terraform fmt`, `terraform validate`, checkov and the unit tests. The lead reviews, checks there is nothing sensitive in the diff, and merges. Only one person applies at a time; the state lock enforces it. Details in [team.md](team.md).

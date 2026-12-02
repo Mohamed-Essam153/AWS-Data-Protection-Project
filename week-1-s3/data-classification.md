@@ -20,7 +20,7 @@ The data owner, meaning the team that creates or receives the data, picks the le
 Three places, so it survives being copied around:
 
 1. **Prefix**: objects live under `public/`, `internal/`, `confidential/`, `restricted/` (and `archive/` for old restricted data). Policies and lifecycle rules key off the prefix.
-2. **Object tag**: `DataClassification=<level>` on every object. [post-deploy.sh](../scripts/post-deploy.sh) sets it on upload.
+2. **Object tag**: `DataClassification=<level>` on every object. [data-seed.tf](../terraform/data-seed.tf) sets it on upload.
 3. **Resource tag**: every data store carries `DataClassification` for the highest level it holds. The data bucket is `Restricted`, the DynamoDB table `Confidential`.
 
 Checked by T11 in the test report.

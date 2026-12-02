@@ -1,6 +1,6 @@
 # Bucket policy
 
-Deliverable 3. Owner: Ahmed Shaaban. The applied policy is `DataBucketPolicy` in [02-s3.yaml](../infra/02-s3.yaml).
+Deliverable 3. Owner: Ahmed Shaaban. The applied policy is `data.aws_iam_policy_document.data_bucket` in [s3.tf](../terraform/s3.tf).
 
 ## What we applied
 
