@@ -10,7 +10,7 @@ load_outputs
 [[ "$MACIE_ENABLED" == "true" ]] || die "Macie is off. Set ENABLE_MACIE=true in config.env and re-run deploy.sh"
 
 ACCOUNT=$(account_id)
-CDI=$(stack_output dp-lab-detection EmployeeIdIdentifierId)
+CDI=${MACIE_IDENTIFIER_ID:-$(stack_output dp-lab-detection EmployeeIdIdentifierId)}
 NAME="dp-lab-macie-job-$(date +%Y%m%d-%H%M)"
 
 JOB_ID=$(aws macie2 create-classification-job \

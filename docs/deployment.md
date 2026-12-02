@@ -22,6 +22,7 @@ The values that matter:
 | `SUFFIX` | 4-8 lowercase letters/digits. Bucket names are global, so pick something unlikely to be taken. Everyone on the team uses the same one. |
 | `ALERT_EMAIL` | Where security alerts and budget alerts go |
 | `OWNER` | Your name, ends up in the `Owner` tag |
+| `TEAM_USERS` | Teammates' IAM user names, comma separated (used by `create-team-users.sh`) |
 | `ENABLE_*` | Leave `false` for the first deploy |
 
 `config.env` is in `.gitignore`.
