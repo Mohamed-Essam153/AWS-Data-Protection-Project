@@ -24,7 +24,8 @@ You need an AWS account where you sign in with your own IAM user and MFA (see [w
 ```bash
 git clone https://github.com/Mohamed-Essam153/AWS-Data-Protection-Project.git
 cd AWS-Data-Protection-Project
-cp config.example.env config.env      # set SUFFIX, ALERT_EMAIL, OWNER
+cp config.example.env config.env      # set SUFFIX, ALERT_EMAIL, OWNER, TEAM_USERS
+./scripts/create-team-users.sh        # once: teammates' IAM users with enforced MFA
 ./scripts/deploy.sh                   # ~10 minutes the first time
 ./tests/run-tests.sh                  # writes evidence/test-report-<time>.md
 ```
@@ -43,6 +44,8 @@ When you are done: `./scripts/teardown.sh`. More detail in [docs/deployment.md](
 | `dp-lab-detection` | [05-detection.yaml](infra/05-detection.yaml) | Macie with a custom identifier, GuardDuty S3 Protection, alert rules |
 
 A few settings have no CloudFormation resource (account-level Block Public Access, EBS default encryption, SecureString parameters). [scripts/deploy.sh](scripts/deploy.sh) and [scripts/post-deploy.sh](scripts/post-deploy.sh) handle those.
+
+**Terraform alternative.** The same lab is also written in Terraform in [terraform/](terraform/), checked on every pull request but not deployed. See [docs/terraform.md](docs/terraform.md) for how the two compare.
 
 RDS, WAF, Macie and GuardDuty cost money, so they are off by default. Switch them on in `config.env` for the week that needs them and for the demo. See [docs/cost.md](docs/cost.md).
 
@@ -75,7 +78,8 @@ RDS, WAF, Macie and GuardDuty cost money, so they are off by default. Switch the
 ## Repository layout
 
 ```
-infra/          CloudFormation templates, one per stack
+infra/          CloudFormation templates, one per stack (deployed)
+terraform/      the same lab in Terraform (alternative, not deployed)
 app/            Lambda handler for the demo API
 scripts/        deploy, post-deploy, teardown and helper scripts
 tests/          live tests (run-tests.sh) and unit tests for the Lambda

@@ -32,11 +32,13 @@ Evidence: `W0-01-root-mfa.png` (MFA assigned, no access keys).
 
 We use IAM users rather than IAM Identity Center. On a standalone personal account, enabling Identity Center would turn it into an AWS Organizations management account, which is more than a four-week lab needs.
 
-1. **IAM > Account settings > Password policy**: at least 14 characters, mixed character types.
-2. **User groups > Create** `DPLabTeam` with `AdministratorAccess`, plus an inline policy `RequireMFA` that denies everything except setting up MFA until the user signs in with MFA (`aws:MultiFactorAuthPresent`).
-3. **Users > Create** one per member (`mohamed.essam`, `ahmed.shaaban`, `ammar`, `ahmed.ali`): console access, must change password at first sign-in, added to `DPLabTeam`. **No access keys**: all CLI work runs in CloudShell.
-4. Each member signs in, sets a new password and assigns an MFA device.
+1. **By hand, once (account owner, as root):** create your own IAM user `mohamed.essam` with console access and `AdministratorAccess`, assign it an MFA device, sign out of root and sign in with it. Scripts refuse to run as root, so this first user can't come from code.
+2. **Everything else is code:** set `TEAM_USERS=ahmed.shaaban,ammar,ahmed.ali` in `config.env` and run `./scripts/create-team-users.sh` in CloudShell. It sets the password policy (14+ characters, all character types, no reuse of the last 24, 90-day max age), creates the `DPLabTeam` group with `AdministratorAccess` plus the inline [`RequireMFA`](require-mfa-policy.json) policy, and creates the three users with a one-time password each.
+3. The script prints each one-time password once (it is stored nowhere). Send each privately. **No access keys** are created: all CLI work runs in CloudShell.
+4. Each member signs in, sets a new password and assigns an MFA device. Until they sign in with MFA, `RequireMFA` denies everything except setting up MFA.
 5. Optional: an account alias so the sign-in URL doesn't show the account ID.
+
+`RequireMFA` uses `Bool` rather than `BoolIfExists` on `aws:MultiFactorAuthPresent`: console sessions always carry the key, so a password-only sign-in is blocked, while CloudShell keeps working. Nobody has access keys, so there are no long-term credentials it would miss.
 
 Evidence: `W0-02-iam-users.png` (MFA column filled for every user), `W0-02-group-policies.png`.
 
