@@ -22,7 +22,7 @@ jobs:
         run: cfn-lint infra/*.yaml
 
       - name: Shellcheck
-        run: shellcheck -x -S warning scripts/*.sh tests/run-tests.sh
+        run: shellcheck -x -S warning scripts/*.sh scripts/terraform/*.sh tests/run-tests.sh
 
       - name: Lambda unit tests
         run: python -m pytest tests/unit -q
@@ -34,3 +34,31 @@ jobs:
       - name: External links
         continue-on-error: true
         run: python tools/check_links.py --external
+
+  # The Terraform alternative (docs/terraform.md) - checked, not deployed.
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform validate
+        run: |
+          terraform init -backend=false -input=false > /dev/null
+          terraform validate
+          cd bootstrap && terraform init -backend=false -input=false > /dev/null && terraform validate
+
+      - name: checkov (security scan)
+        run: |
+          pip install --quiet checkov
+          checkov -d . --config-file .checkov.yaml
