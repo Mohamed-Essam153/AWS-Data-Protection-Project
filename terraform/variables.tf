@@ -101,7 +101,7 @@ variable "enable_rds" {
 variable "rds_engine_version" {
   description = "Any PostgreSQL 17 minor version RDS still offers."
   type        = string
-  default     = "17.6"
+  default     = "17.9"
 }
 
 variable "rds_instance_class" {

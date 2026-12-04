@@ -32,7 +32,7 @@ load_tf_config() {
   export TF_VAR_create_access_analyzer="${CREATE_ACCESS_ANALYZER:-true}"
   export TF_VAR_notes_export_remediated="${NOTES_EXPORT_REMEDIATED:-false}"
   export TF_VAR_enable_rds="${ENABLE_RDS:-false}"
-  export TF_VAR_rds_engine_version="${RDS_ENGINE_VERSION:-17.6}"
+  export TF_VAR_rds_engine_version="${RDS_ENGINE_VERSION:-17.9}"
   export TF_VAR_enable_waf="${ENABLE_WAF:-false}"
   export TF_VAR_enable_macie="${ENABLE_MACIE:-false}"
   export TF_VAR_enable_guardduty="${ENABLE_GUARDDUTY:-false}"

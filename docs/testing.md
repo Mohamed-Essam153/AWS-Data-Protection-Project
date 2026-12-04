@@ -44,7 +44,7 @@ python -m pytest tests/unit -q
 | T22 | 3 | No token, no access | 401 |
 | T23 | 3 | With a Cognito token you get data, but no personal data | 200, body has no emails |
 | T24 | 3 | WAF blocks an XSS attempt | 403, skipped unless `ENABLE_WAF=true` |
-| T25 | 3 | Throttling kicks in | 60 parallel requests, some 429 |
+| T25 | 3 | Throttling kicks in | up to three waves of 100 parallel requests, some 429 |
 | T26 | 4 | Macie is on | skipped unless `ENABLE_MACIE=true` |
 | T27 | 4 | GuardDuty is on with S3 Protection | skipped unless `ENABLE_GUARDDUTY=true` |
 | T28 | 4 | KMS calls are visible in CloudTrail | `lookup-events` |
@@ -53,6 +53,6 @@ python -m pytest tests/unit -q
 
 - **T13 sends an alert email.** Disabling the demo key fires the `dp-lab-kms-critical-changes` rule. That's on purpose: it proves the alarm works. Screenshot the email.
 - **T28 right after the first deploy** may fail because CloudTrail event history lags by up to ~15 minutes. Run `./tests/run-tests.sh T28` again later.
-- **With WAF on**, the rate rule allows 100 requests per IP per 5 minutes and a full run sends about 65. Wait 5 minutes between full runs or T22-T25 will all get 403.
+- **With WAF on**, the rate rule allows 100 requests per IP per 5 minutes and a full run can send over 100. With WAF on, run only `T24` (or wait 5 minutes), or T22-T25 will get 403.
 - **T20 and old TLS:** the main check is the API's security policy (`SecurityPolicy_TLS13_1_2_2021_06`, see [AWS docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-security-policies-list.html)). CloudShell's own OpenSSL may also refuse TLS 1.0/1.1, so the curl part on its own isn't proof.
 - **T09** fails if your account has something else shared publicly or cross-account. Read the finding; if it isn't ours, archive it with a reason and note it in the access review.

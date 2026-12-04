@@ -282,14 +282,16 @@ data "aws_iam_policy_document" "data_bucket" {
     }
   }
 
-  # Lets access points owned by this account make the access decision.
+  # Lets access points owned by this account make the access decision. Principal "*"
+  # (limited by s3:DataAccessPointAccount) is AWS's documented pattern; naming the
+  # account root would also require each caller's IAM policy to allow the bucket object.
   statement {
     sid       = "DelegateToAccountAccessPoints"
     actions   = ["s3:*"]
     resources = [aws_s3_bucket.data.arn, "${aws_s3_bucket.data.arn}/*"]
     principals {
       type        = "AWS"
-      identifiers = [local.account_root_arn]
+      identifiers = ["*"]
     }
     condition {
       test     = "StringEquals"
@@ -328,10 +330,12 @@ resource "aws_iam_role" "analytics" {
 }
 
 data "aws_iam_policy_document" "analytics" {
+  # Same prefix as the access point policy. Within one account an IAM allow is
+  # enough on its own, so this must not be wider (found by test T08).
   statement {
-    sid       = "GetViaAccessPoint"
+    sid       = "GetInternalViaAccessPoint"
     actions   = ["s3:GetObject"]
-    resources = ["${local.access_point_arn}/object/*"]
+    resources = ["${local.access_point_arn}/object/internal/*"]
   }
 
   # Can only decrypt through S3, never directly on some stolen ciphertext.
