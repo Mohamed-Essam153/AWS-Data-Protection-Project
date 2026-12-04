@@ -15,7 +15,7 @@ Parameters:
     Default: db.t4g.micro
   DbEngineVersion:
     Type: String
-    Default: "17.6"
+    Default: "17.9"
     AllowedPattern: "^17\\.[0-9]+$"
     Description: >-
       Any PostgreSQL 17 minor version that RDS still offers. Check with
