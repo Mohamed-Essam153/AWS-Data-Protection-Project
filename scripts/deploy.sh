@@ -15,23 +15,71 @@ log "Account $(echo "$ACCOUNT" | redact), region $AWS_REGION, suffix $SUFFIX"
 CALLER_ARN=$(caller_principal_arn)
 KEY_ADMIN=${KEY_ADMIN_ROLE_ARN:-$CALLER_ARN}
 KEY_USER=${KEY_USER_ROLE_ARN:-$CALLER_ARN}
+SHARED=${SHARED_ACCOUNT:-false}
+[[ $SHARED == true ]] && warn "SHARED_ACCOUNT=true: account-wide settings that belong to the owner are left alone"
+
+# 0. Look at what the account already has, so we don't duplicate or overwrite it.
+# A trail that already records management events covers us; a second one is charged.
+# A trail covers this region if it is multi-region or lives here.
+OTHER_TRAILS=$(aws cloudtrail describe-trails --include-shadow-trails \
+  --query "trailList[?Name!='dp-lab-trail'].Name" --output text)
+COVERING=$(aws cloudtrail describe-trails --include-shadow-trails \
+  --query "trailList[?Name!='dp-lab-trail' && (IsMultiRegionTrail || HomeRegion=='$AWS_REGION')].Name" --output text)
+TRAIL_MULTI=true
+if [[ -n "$COVERING" ]]; then
+  CREATE_TRAIL_PARAM=false
+  log "Existing CloudTrail trail(s) already record $AWS_REGION ($COVERING) - not creating a duplicate"
+else
+  CREATE_TRAIL_PARAM=true
+  if [[ -n "$OTHER_TRAILS" ]]; then
+    # Their trail covers other regions only: ours records just this region, so no
+    # region gets a second (charged) copy of its events.
+    TRAIL_MULTI=false
+    log "Existing trail(s) don't cover $AWS_REGION - creating a single-region dp-lab-trail"
+  fi
+fi
+
+OTHER_ANALYZER=$(aws accessanalyzer list-analyzers --type ACCOUNT \
+  --query "analyzers[?name!='dp-lab-analyzer'].name | [0]" --output text 2>/dev/null || echo None)
+if [[ "$OTHER_ANALYZER" != None && -n "$OTHER_ANALYZER" ]]; then
+  CREATE_ANALYZER_PARAM=false
+  log "Existing Access Analyzer '$OTHER_ANALYZER' found in $AWS_REGION - using it"
+else
+  CREATE_ANALYZER_PARAM=${CREATE_ACCESS_ANALYZER:-true}
+fi
+
+# API Gateway's CloudWatch role is one setting per region. Never replace someone else's.
+APIGW_ROLE=$(aws apigateway get-account --query cloudwatchRoleArn --output text 2>/dev/null || echo None)
+if [[ "$APIGW_ROLE" != None && -n "$APIGW_ROLE" && "$APIGW_ROLE" != *dp-lab-apigw-cloudwatch ]]; then
+  die "API Gateway in $AWS_REGION already uses CloudWatch role $APIGW_ROLE. Deploy the lab in another region (AWS_REGION in config.env)."
+fi
+
+BUDGET_REGION=""
+[[ $SHARED == true ]] && BUDGET_REGION=$AWS_REGION   # only count the lab region's costs
 
 # 1. Foundation: CloudTrail, alerts topic, artifacts bucket, budget
 deploy_stack dp-lab-foundation 00-foundation.yaml \
-  "Suffix=$SUFFIX" "AlertEmail=$ALERT_EMAIL" "MonthlyBudgetUsd=${MONTHLY_BUDGET_USD:-20}"
+  "Suffix=$SUFFIX" "AlertEmail=$ALERT_EMAIL" "MonthlyBudgetUsd=${MONTHLY_BUDGET_USD:-20}" \
+  "CreateTrail=$CREATE_TRAIL_PARAM" "TrailMultiRegion=$TRAIL_MULTI" "BudgetRegion=$BUDGET_REGION"
 
 # 2. KMS keys
 deploy_stack dp-lab-kms 01-kms.yaml \
   "KeyAdminRoleArn=$KEY_ADMIN" "KeyUserRoleArn=$KEY_USER"
 
-# 3. Account-level Block Public Access (no CloudFormation resource for this one)
-log "Turning on account-level S3 Block Public Access"
-aws s3control put-public-access-block --account-id "$ACCOUNT" --public-access-block-configuration \
-  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+# 3. Account-level Block Public Access (no CloudFormation resource for this one).
+# It applies to every bucket in every region, so in someone else's account it could
+# break a public website of theirs. Shared accounts skip it; our buckets have their own.
+if [[ $SHARED == true ]]; then
+  warn "Skipping account-level S3 Block Public Access (shared account). Bucket-level BPA stays on."
+else
+  log "Turning on account-level S3 Block Public Access"
+  aws s3control put-public-access-block --account-id "$ACCOUNT" --public-access-block-configuration \
+    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+fi
 
 # 4. S3 data bucket, access point, analyzer
 deploy_stack dp-lab-s3 02-s3.yaml \
-  "Suffix=$SUFFIX" "CreateAccessAnalyzer=${CREATE_ACCESS_ANALYZER:-true}"
+  "Suffix=$SUFFIX" "CreateAccessAnalyzer=$CREATE_ANALYZER_PARAM"
 
 # 5. DynamoDB (+ optional RDS)
 deploy_stack dp-lab-datastores 03-datastores.yaml \
@@ -61,7 +109,9 @@ LOGS_BUCKET=$(stack_output dp-lab-s3 LogsBucketName)
 ACCESS_POINT_ARN=$(stack_output dp-lab-s3 AccessPointArn)
 ANALYTICS_ROLE_ARN=$(stack_output dp-lab-s3 AnalyticsRoleArn)
 ARTIFACTS_BUCKET=$ARTIFACTS
-TRAIL_BUCKET=$(stack_output dp-lab-foundation TrailBucketName)
+TRAIL_BUCKET=$([[ $CREATE_TRAIL_PARAM == true ]] && stack_output dp-lab-foundation TrailBucketName || echo "")
+TRAIL_CREATED=$CREATE_TRAIL_PARAM
+SHARED_ACCOUNT=$SHARED
 TABLE_NAME=$(stack_output dp-lab-datastores TableName)
 API_URL=$(stack_output dp-lab-app ApiUrl)
 API_ID=$(stack_output dp-lab-app ApiId)
