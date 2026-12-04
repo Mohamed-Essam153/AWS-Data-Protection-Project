@@ -1,19 +1,109 @@
-# Screenshots
+# Screenshots – evidence from the live deployment
 
-Screenshots from the live deployment in AWS CloudShell (`us-east-1`). The account ID, account name and email are blacked out. The full command output for every test is in the test reports in [evidence/](../).
+All screenshots are from AWS CloudShell in `us-east-1`. The account ID, account name and email are blacked out. Each one has a short explanation and a line you can say when presenting.
 
-| File | What it shows | Why it matters |
-|---|---|---|
-| [`W0-03-stacks-created.png`](W0-03-stacks-created.png) | `aws cloudformation describe-stacks` listing the core stacks `dp-lab-foundation`, `-kms`, `-s3`, `-datastores`, `-app` in `CREATE_COMPLETE`; the sixth, `dp-lab-detection`, is being deployed by `scripts/deploy.sh` in the background. | The whole lab is built from code: one script deploys the CloudFormation stacks in order, nothing is clicked by hand in the console. |
-| [`W0-04-test-run-all-pass.png`](W0-04-test-run-all-pass.png) | `./tests/run-tests.sh` running T01–T28 against the deployed lab: every runnable test prints `PASS`, the summary shows 0 failures. | Proves the controls of all four weeks work in a real account, not only on paper. |
-| [`W0-05-test-results-list.png`](W0-05-test-results-list.png) | The full test list in one view, T01–T28, with the control each test proves (CloudTrail, budget, S3 baseline, SSE-KMS, access point, Access Analyzer, lifecycle, KMS rotation and the disabled-key lab, DynamoDB/EBS/Glacier encryption, secret rotation, TLS 1.2+, Cognito, throttling, KMS calls in CloudTrail). | Shows how each deliverable maps to an automated check. The tests marked SKIP here (RDS, WAF, Macie, GuardDuty) are the paid services; they were run separately and pass (see W4-05 and W4-06). |
-| [`W1-05-t08-security-bug-found.png`](W1-05-t08-security-bug-found.png) | The first live run of T08 reporting **FAIL**: the analytics role was denied even the allowed read of `internal/` through the access point, and T25 sent only 60 requests, all answered with 200. | The most valuable finding of the project. Investigating T08 showed the access-point delegation was wrong, and then that the analytics role could read `restricted/` card and health data. Both were fixed in code (bucket policy and role policy) and T08 now passes; T25 now sends waves of 100 requests and passes. |
-| [`W2-05-rds-encrypted-available.png`](W2-05-rds-encrypted-available.png) | RDS instance `dp-lab-db` in state **available** and the `dp-lab-datastores` stack updated successfully. | Week 2: the PostgreSQL database is created by CloudFormation with storage encrypted by the `dp-lab-db` customer managed key. |
-| [`W3-03-secret-versions.png`](W3-03-secret-versions.png) | Secret rotation output: several version IDs of the third-party API key (only IDs, never values), customer data seeded into DynamoDB, a Cognito test user created with its password stored outside the repository, and `POST-DEPLOY EXIT 0`. | Week 3: secrets are generated and rotated by AWS and never printed or stored in code. |
-| [`W3-05-api-throttling-settings.png`](W3-05-api-throttling-settings.png) | API Gateway stage settings: `throttlingRateLimit: 5.0`, `throttlingBurstLimit: 10`, metrics enabled, data tracing off; above it, the access-denied messages for the analytics role on `restricted/` and on direct bucket access. | Week 3: API abuse protection (T25), and logs do not capture request bodies (no personal data in logs). Week 1: the analytics role cannot read restricted data or bypass the access point. |
-| [`W4-05-paid-services-on.png`](W4-05-paid-services-on.png) | One CloudShell command listing the paid services: RDS `dp-lab-db` **available** and **encrypted (True)**, WAF web ACL `dp-lab-api-acl`, Macie **ENABLED**, the GuardDuty detector ID, and all six `dp-lab-*` stacks complete. | Proves RDS, WAF, Macie and GuardDuty were deployed and running, together with the full stack set. |
-| [`W4-06-paid-tests.png`](W4-06-paid-tests.png) | Test run for the paid services: T24 WAF blocks an XSS attempt with 403 (**PASS**), T26 Macie enabled (**PASS**), T27 GuardDuty with S3 Protection (**PASS**). The last line confirms the database: encrypted `True`, public `False`, parameter group in sync. | T17 shows FAIL here because of a bug in the test script, not in the database: with `--output text` the AWS CLI applied the query per result page and printed `None` for pages without `rds.force_ssl`. The value was checked directly (`rds.force_ssl = 1`) and the test is fixed. |
+---
 
-## Not captured as pictures
+## 1. Week 0 – The lab is built from code
 
-Console-only views (root MFA, IAM user list, bucket property tabs, key policies, Macie finding details, GuardDuty sample findings) are covered by the automated tests above and their saved output. Take them from your own deployment if a reviewer asks; use the names `W<week>-<nn>-<topic>.png` and black out the account ID and emails.
+![Stacks created](W0-03-stacks-created.png)
+
+**What it shows:** `aws cloudformation describe-stacks` listing our stacks `dp-lab-foundation`, `dp-lab-kms`, `dp-lab-s3`, `dp-lab-datastores` and `dp-lab-app` in `CREATE_COMPLETE`. The deploy script then adds the sixth stack, `dp-lab-detection`.
+
+**Say:** “Nothing was clicked in the console. One script deploys six CloudFormation stacks in order – foundation, keys, S3, databases, API and detection – so the whole lab is repeatable and reviewable.”
+
+---
+
+## 2. Week 0–4 – Every control is tested against real AWS
+
+![Test run all pass](W0-04-test-run-all-pass.png)
+
+**What it shows:** `./tests/run-tests.sh` running tests T01–T28 against the deployed lab. Every runnable test prints `PASS` and the summary shows **0 failures**.
+
+**Say:** “Each line is a real AWS call, not a description. For example, the test really tries to upload a file without encryption and checks that AWS refuses it.”
+
+---
+
+## 3. The full test list – one test per control
+
+![Test results list](W0-05-test-results-list.png)
+
+**What it shows:** All 28 tests with the control each one proves:
+- **T01–T02 (Week 0):** CloudTrail with log validation, budget alert.
+- **T04–T11 (Week 1):** S3 baseline, HTTPS only, SSE-KMS enforced, access point, Access Analyzer, lifecycle, classification tags.
+- **T12–T17 (Week 2):** key rotation, KMS lab (disabled key → access denied), DynamoDB, EBS, Glacier, RDS encryption.
+- **T18–T25 (Week 3):** secret rotation, SecureString, TLS 1.2+ only, no HTTP, 401 without login, no personal data in the response, WAF, throttling.
+- **T26–T28 (Week 4):** Macie, GuardDuty, KMS calls visible in CloudTrail.
+
+**Say:** “Every deliverable maps to an automated check. The four marked SKIP here are the paid services – they were tested in a separate run, shown in screenshot 8.”
+
+---
+
+## 4. Week 1 – The test that caught a real security bug
+
+![T08 security bug found](W1-05-t08-security-bug-found.png)
+
+**What it shows:** The first live run of **T08** reporting **FAIL**. The analytics role should read `internal/` through the access point and be denied everything else; instead the permissions were wrong. Below it, T25 sent 60 requests and none were throttled.
+
+**Say:** “This is our most valuable finding. Investigating this failure showed the analytics role could read *restricted* card and health data, even though the policies looked correct. We fixed the bucket policy and the role policy in code and the test now passes. Lesson: only a test that tries the forbidden path proves a control.”
+
+---
+
+## 5. Week 2 – Encrypted database running
+
+![RDS available](W2-05-rds-encrypted-available.png)
+
+**What it shows:** The RDS PostgreSQL instance `dp-lab-db` in state **available**, and the `dp-lab-datastores` stack updated successfully.
+
+**Say:** “The database is created by CloudFormation, encrypted with our own `dp-lab-db` KMS key, not public, and it refuses connections without TLS.”
+
+---
+
+## 6. Week 3 – Secrets are generated and rotated, never printed
+
+![Secret versions](W3-03-secret-versions.png)
+
+**What it shows:** The version IDs of the third-party API key after rotation – only IDs, never the values. Then the customer table is seeded and a Cognito test user is created, with its password saved outside the repository. Ends with `POST-DEPLOY EXIT 0`.
+
+**Say:** “No secret is in our code or Git. Secrets Manager generates and rotates the key, and the old version is kept as AWSPREVIOUS so nothing breaks during rotation.”
+
+---
+
+## 7. Week 3 – API throttling and least privilege
+
+![API throttling settings](W3-05-api-throttling-settings.png)
+
+**What it shows:**
+- **Top:** AccessDenied messages – the analytics role cannot read `restricted/payments.csv` or go to the bucket directly.
+- **Bottom:** the API stage settings – `throttlingRateLimit: 5.0`, `throttlingBurstLimit: 10`, metrics on, data tracing off.
+
+**Say:** “The API accepts at most 5 requests per second with bursts of 10, and extra requests get 429. Data tracing is off so request bodies with personal data never land in logs. And the analytics role is limited to its own folder.”
+
+---
+
+## 8. Week 2–4 – The paid services running
+
+![Paid services on](W4-05-paid-services-on.png)
+
+**What it shows:** One command listing:
+- RDS `dp-lab-db` – **available**, encrypted **True**
+- WAF web ACL – `dp-lab-api-acl`
+- Macie – **ENABLED**
+- GuardDuty – detector ID
+- All six `dp-lab-*` stacks complete
+
+**Say:** “Here all the services of the architecture are live together: the encrypted database, the web firewall in front of the API, and both detection services.”
+
+---
+
+## 9. Week 3–4 – WAF, Macie and GuardDuty tests pass
+
+![Paid tests](W4-06-paid-tests.png)
+
+**What it shows:**
+- **T24 PASS** – WAF blocks an XSS attack with 403.
+- **T26 PASS** – Macie enabled; it finds the card numbers we planted in an “Internal” file.
+- **T27 PASS** – GuardDuty on with S3 Protection.
+- Last line: the database is encrypted (`True`) and not public (`False`).
+
+**Say:** “The firewall blocks attacks before they reach the API, and the detection layer is on. T17 shows FAIL here because of a bug in the test script itself – the database was checked directly and TLS is forced – so we fixed the test.”
