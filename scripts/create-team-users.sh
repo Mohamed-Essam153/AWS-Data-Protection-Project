@@ -12,6 +12,7 @@ require aws jq python3
 load_config
 caller_principal_arn >/dev/null   # refuses to run as root
 
+[[ ${SHARED_ACCOUNT:-false} != true ]] || die "SHARED_ACCOUNT=true: the password policy is account-wide and these users would be admins over the owner's other workloads. Ask the account owner to create any users instead."
 [[ -n "${TEAM_USERS:-}" ]] || die "Set TEAM_USERS in config.env, e.g. TEAM_USERS=ahmed.shaaban,ammar,ahmed.ali"
 GROUP=DPLabTeam
 POLICY_FILE="$REPO_ROOT/week-0-setup/require-mfa-policy.json"
