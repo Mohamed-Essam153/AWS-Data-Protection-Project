@@ -292,11 +292,17 @@ if wanted T24; then
 fi
 
 if wanted T25; then
-  for _ in $(seq 1 60); do api_code -H "Authorization: $TOKEN" "$API_URL" >> "$WORK/burst.txt" & done; wait
-  echo >> "$WORK/burst.txt"
+  # API Gateway enforces throttling approximately across its nodes, so one small wave
+  # can slip through. Send up to three waves of 100 parallel requests.
+  for wave in 1 2 3; do
+    for _ in $(seq 1 100); do
+      { api_code -H "Authorization: $TOKEN" "$API_URL"; echo; } >> "$WORK/burst.txt" &
+    done; wait
+    grep -q 429 "$WORK/burst.txt" && break
+  done
   out=$(grep -oE '[0-9]{3}' "$WORK/burst.txt" | sort | uniq -c)
-  [[ $out == *429* ]] && record T25 "60 requests at once -> some throttled with 429 (5 rps, burst 10)" PASS "count  status"$'\n'"$out" \
-                      || record T25 "60 requests at once -> some throttled with 429 (5 rps, burst 10)" FAIL "$out"
+  [[ $out == *429* ]] && record T25 "Request bursts -> some throttled with 429 (5 rps, burst 10)" PASS "count  status (waves sent: $wave)"$'\n'"$out" \
+                      || record T25 "Request bursts -> some throttled with 429 (5 rps, burst 10)" FAIL "$out"
 fi
 
 # ------------------------------------------------------------------ Week 4

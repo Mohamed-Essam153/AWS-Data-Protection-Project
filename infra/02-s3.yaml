@@ -170,10 +170,14 @@ Resources:
                 s3:x-amz-server-side-encryption: aws:kms
               "Null":
                 s3:x-amz-server-side-encryption: "false"
+          # Principal "*" + DataAccessPointAccount is AWS's documented delegation
+          # pattern: the access point policy then decides. Naming the account root
+          # here instead would also require every caller's own IAM policy to allow
+          # the bucket object, which defeats the access point (found by test T08).
           - Sid: DelegateToAccountAccessPoints
             Effect: Allow
             Principal:
-              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+              AWS: "*"
             Action: s3:*
             Resource:
               - !GetAtt DataBucket.Arn
