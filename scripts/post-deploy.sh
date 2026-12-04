@@ -29,7 +29,7 @@ aws ssm put-parameter --name /dp-lab/app/partner-endpoint --type SecureString \
 
 # --- Fake data ----------------------------------------------------------------
 log "Generating fake data"
-python3 -c "import faker" 2>/dev/null || pip3 install --user --quiet faker
+python3 -c "import faker" 2>/dev/null || { pip3 install --user --quiet faker 2>/dev/null || pip3 install --quiet faker; }
 (cd "$REPO_ROOT" && python3 tools/generate_fake_data.py)
 
 upload() {  # file  prefix  classification

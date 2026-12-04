@@ -28,7 +28,7 @@ fi
 
 # 2. Fake data (Terraform uploads it, so the files must exist before planning)
 log "Generating fake data"
-python3 -c "import faker" 2>/dev/null || pip3 install --user --quiet faker
+python3 -c "import faker" 2>/dev/null || { pip3 install --user --quiet faker 2>/dev/null || pip3 install --quiet faker; }
 (cd "$REPO_ROOT" && python3 tools/generate_fake_data.py)
 
 # 3. Plan and apply
