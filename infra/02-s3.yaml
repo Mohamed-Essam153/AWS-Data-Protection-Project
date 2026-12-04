@@ -203,10 +203,12 @@ Resources:
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
-              - Sid: GetViaAccessPoint
+              # Same prefix as the access point policy. Within one account an IAM
+              # allow is enough on its own, so this must not be wider (found by T08).
+              - Sid: GetInternalViaAccessPoint
                 Effect: Allow
                 Action: s3:GetObject
-                Resource: !Sub arn:${AWS::Partition}:s3:${AWS::Region}:${AWS::AccountId}:accesspoint/dp-lab-analytics-ap/object/*
+                Resource: !Sub arn:${AWS::Partition}:s3:${AWS::Region}:${AWS::AccountId}:accesspoint/dp-lab-analytics-ap/object/internal/*
               - Sid: DecryptS3KeyThroughS3
                 Effect: Allow
                 Action: kms:Decrypt
