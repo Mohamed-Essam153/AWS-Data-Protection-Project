@@ -23,7 +23,7 @@ ENABLE_GUARDDUTY=false
 | Account-wide thing | Normal deploy | Shared account |
 |---|---|---|
 | Account-level S3 Block Public Access (all buckets, all regions) | Turned on | **Left alone.** Turning it on could break a public website of his. Our buckets still have their own Block Public Access (T04); T03 is skipped |
-| CloudTrail | Creates `dp-lab-trail` | **Reuses his trail** if one already records our region (a second copy of the same events is charged). If his only covers Ireland, ours records just our region |
+| CloudTrail | Creates a multi-region `dp-lab-trail` | **Reuses his trail** if one already records our region (a second copy of the same events is charged). Otherwise ours records **only the lab region**, so none of his other regions' activity ends up in a lab bucket |
 | Budget | Whole account | **Only our region's costs**, so his Ireland spend doesn't set off our alerts |
 | Access Analyzer | Creates one | Reuses an existing one in the region |
 | EBS default encryption (per region) | Set to our key | Left alone if he already set his own key; T15 is skipped then |

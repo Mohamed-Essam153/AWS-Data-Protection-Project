@@ -26,6 +26,8 @@ OTHER_TRAILS=$(aws cloudtrail describe-trails --include-shadow-trails \
 COVERING=$(aws cloudtrail describe-trails --include-shadow-trails \
   --query "trailList[?Name!='dp-lab-trail' && (IsMultiRegionTrail || HomeRegion=='$AWS_REGION')].Name" --output text)
 TRAIL_MULTI=true
+# In someone else's account, never record their other regions into a lab bucket.
+[[ $SHARED == true ]] && TRAIL_MULTI=false
 if [[ -n "$COVERING" ]]; then
   CREATE_TRAIL_PARAM=false
   log "Existing CloudTrail trail(s) already record $AWS_REGION ($COVERING) - not creating a duplicate"
