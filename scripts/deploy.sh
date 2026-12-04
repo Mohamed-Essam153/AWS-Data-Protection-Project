@@ -83,9 +83,17 @@ fi
 deploy_stack dp-lab-s3 02-s3.yaml \
   "Suffix=$SUFFIX" "CreateAccessAnalyzer=$CREATE_ANALYZER_PARAM"
 
-# 5. DynamoDB (+ optional RDS)
+# 5. DynamoDB (+ optional RDS). RDS retires minor versions, so if the configured one
+# isn't offered any more, fall back to the region's current default PostgreSQL 17.
+PG_VERSION=${RDS_ENGINE_VERSION:-17.9}
+if [[ ${ENABLE_RDS:-false} == true ]] && [[ -z $(aws rds describe-db-engine-versions --engine postgres \
+     --engine-version "$PG_VERSION" --query 'DBEngineVersions[0].EngineVersion' --output text 2>/dev/null | grep -v None) ]]; then
+  PG_VERSION=$(aws rds describe-db-engine-versions --engine postgres --engine-version 17 --default-only \
+    --query 'DBEngineVersions[0].EngineVersion' --output text)
+  warn "PostgreSQL $RDS_ENGINE_VERSION isn't offered in $AWS_REGION - using $PG_VERSION"
+fi
 deploy_stack dp-lab-datastores 03-datastores.yaml \
-  "EnableRds=${ENABLE_RDS:-false}" "DbEngineVersion=${RDS_ENGINE_VERSION:-17.6}"
+  "EnableRds=${ENABLE_RDS:-false}" "DbEngineVersion=$PG_VERSION"
 
 # 6. Package the Lambda and deploy the app stack
 ARTIFACTS=$(stack_output dp-lab-foundation ArtifactsBucketName)
