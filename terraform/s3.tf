@@ -330,10 +330,12 @@ resource "aws_iam_role" "analytics" {
 }
 
 data "aws_iam_policy_document" "analytics" {
+  # Same prefix as the access point policy. Within one account an IAM allow is
+  # enough on its own, so this must not be wider (found by test T08).
   statement {
-    sid       = "GetViaAccessPoint"
+    sid       = "GetInternalViaAccessPoint"
     actions   = ["s3:GetObject"]
-    resources = ["${local.access_point_arn}/object/*"]
+    resources = ["${local.access_point_arn}/object/internal/*"]
   }
 
   # Can only decrypt through S3, never directly on some stolen ciphertext.
