@@ -45,6 +45,8 @@ When you are done: `./scripts/teardown.sh`. More detail in [docs/deployment.md](
 
 A few settings have no CloudFormation resource (account-level Block Public Access, EBS default encryption, SecureString parameters). [scripts/deploy.sh](scripts/deploy.sh) and [scripts/post-deploy.sh](scripts/post-deploy.sh) handle those.
 
+**Deploying into an account that runs other things?** Set `SHARED_ACCOUNT=true`; see [docs/shared-account.md](docs/shared-account.md).
+
 **Terraform alternative.** The same lab is also written in Terraform in [terraform/](terraform/), checked on every pull request but not deployed. See [docs/terraform.md](docs/terraform.md) for how the two compare.
 
 RDS, WAF, Macie and GuardDuty cost money, so they are off by default. Switch them on in `config.env` for the week that needs them and for the demo. See [docs/cost.md](docs/cost.md).

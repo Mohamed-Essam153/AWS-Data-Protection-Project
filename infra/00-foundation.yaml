@@ -14,10 +14,34 @@ Parameters:
   MonthlyBudgetUsd:
     Type: Number
     Default: 20
+  CreateTrail:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: >-
+      false when the account already has a trail. A second trail recording the same
+      management events is charged, the first one is free.
+  TrailMultiRegion:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: false when another trail already records the other regions
+  BudgetRegion:
+    Type: String
+    Default: ""
+    Description: >-
+      Only count costs from this region (e.g. us-east-1). Use it in a shared account
+      so the owner's other workloads don't set off the lab's budget alerts.
+
+Conditions:
+  WithTrail: !Equals [!Ref CreateTrail, "true"]
+  MultiRegionTrail: !Equals [!Ref TrailMultiRegion, "true"]
+  RegionBudget: !Not [!Equals [!Ref BudgetRegion, ""]]
 
 Resources:
   TrailBucket:
     Type: AWS::S3::Bucket
+    Condition: WithTrail
     DeletionPolicy: Delete
     UpdateReplacePolicy: Retain
     Properties:
@@ -42,6 +66,7 @@ Resources:
 
   TrailBucketPolicy:
     Type: AWS::S3::BucketPolicy
+    Condition: WithTrail
     Properties:
       Bucket: !Ref TrailBucket
       PolicyDocument:
@@ -78,13 +103,14 @@ Resources:
 
   Trail:
     Type: AWS::CloudTrail::Trail
+    Condition: WithTrail
     DependsOn: TrailBucketPolicy
     Properties:
       TrailName: dp-lab-trail
       S3BucketName: !Ref TrailBucket
       IsLogging: true
-      IsMultiRegionTrail: true
-      IncludeGlobalServiceEvents: true
+      IsMultiRegionTrail: !If [MultiRegionTrail, true, false]
+      IncludeGlobalServiceEvents: !If [MultiRegionTrail, true, false]
       EnableLogFileValidation: true
 
   ArtifactsBucket:
@@ -149,6 +175,11 @@ Resources:
         BudgetLimit:
           Amount: !Ref MonthlyBudgetUsd
           Unit: USD
+        CostFilters: !If
+          - RegionBudget
+          - Region:
+              - !Ref BudgetRegion
+          - !Ref AWS::NoValue
       NotificationsWithSubscribers:
         - Notification:
             NotificationType: ACTUAL
@@ -182,4 +213,5 @@ Outputs:
     Export:
       Name: dp-lab-artifacts-bucket
   TrailBucketName:
+    Condition: WithTrail
     Value: !Ref TrailBucket

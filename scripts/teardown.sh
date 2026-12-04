@@ -40,9 +40,15 @@ empty_bucket "dp-lab-data-$SUFFIX"
 empty_bucket "dp-lab-logs-$SUFFIX"
 delete_stack dp-lab-s3
 
-log "Resetting EBS default encryption to the AWS managed key (and turning it off)"
-aws ec2 reset-ebs-default-kms-key-id >/dev/null
-aws ec2 disable-ebs-encryption-by-default >/dev/null
+# Only undo EBS default encryption if the lab turned it on.
+EBS_MANAGED=$(grep -s '^EBS_MANAGED=' "$OUTPUTS_FILE" | cut -d= -f2 || true)
+DP_EBS=$(aws kms describe-key --key-id alias/dp-lab-ebs --query KeyMetadata.Arn --output text 2>/dev/null || true)
+EBS_KEY=$(aws ec2 get-ebs-default-kms-key-id --query KmsKeyId --output text)
+if [[ $EBS_MANAGED == true || ( -n "$DP_EBS" && $EBS_KEY == "$DP_EBS" ) ]]; then
+  log "Resetting EBS default encryption to the AWS managed key (and turning it off)"
+  aws ec2 reset-ebs-default-kms-key-id >/dev/null
+  aws ec2 disable-ebs-encryption-by-default >/dev/null
+fi
 
 delete_stack dp-lab-kms   # schedules deletion of the 5 keys
 
@@ -53,6 +59,6 @@ delete_stack dp-lab-foundation
 rm -rf "$STATE_DIR"
 
 log "Left behind on purpose:"
-echo "  - account-level S3 Block Public Access (keep it on)"
+[[ ${SHARED_ACCOUNT:-false} == true ]] || echo "  - account-level S3 Block Public Access (keep it on)"
 echo "  - the API Gateway account CloudWatch role setting"
 log "Check nothing is left: aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=DataProtection"

@@ -39,11 +39,20 @@ record() {
 api_code() { curl -s -o /dev/null -w '%{http_code}' -m 15 "$@"; }
 
 # ------------------------------------------------------------------ Week 0
-if wanted T01; then
+if wanted T01 && [[ ${TRAIL_CREATED:-true} == false ]]; then
+  out=$(aws cloudtrail describe-trails --include-shadow-trails \
+        --query "trailList[?IsMultiRegionTrail || HomeRegion=='$AWS_REGION'].{Name:Name,ARN:TrailARN,MultiRegion:IsMultiRegionTrail,Validation:LogFileValidationEnabled,HomeRegion:HomeRegion}" 2>&1)
+  if [[ $(echo "$out" | jq 'length' 2>/dev/null) -gt 0 ]] && \
+     aws cloudtrail get-trail-status --name "$(echo "$out" | jq -r '.[0].ARN')" --query IsLogging --output text 2>/dev/null | grep -q True; then
+    record T01 "CloudTrail logging (existing account trail - no duplicate created)" PASS "$out"
+  else
+    record T01 "CloudTrail logging (existing account trail - no duplicate created)" FAIL "$out"
+  fi
+elif wanted T01; then
   out=$(aws cloudtrail get-trail-status --name dp-lab-trail --query '{IsLogging:IsLogging,LatestDelivery:LatestDeliveryTime}' 2>&1)
   val=$(aws cloudtrail describe-trails --trail-name-list dp-lab-trail --query 'trailList[0].[LogFileValidationEnabled,IsMultiRegionTrail]' --output text 2>&1)
   out="$out"$'\n'"LogFileValidationEnabled / IsMultiRegionTrail: $val"
-  [[ $(echo "$out" | jq -r .IsLogging 2>/dev/null) == true && $val == $'True\tTrue' ]] \
+  [[ $(echo "$out" | jq -r .IsLogging 2>/dev/null) == true && $val == True$'\t'* ]] \
     && record T01 "CloudTrail logging with log file validation" PASS "$out" \
     || record T01 "CloudTrail logging with log file validation" FAIL "$out"
 fi
@@ -56,7 +65,9 @@ if wanted T02; then
 fi
 
 # ------------------------------------------------------------------ Week 1
-if wanted T03; then
+if wanted T03 && [[ ${SHARED_ACCOUNT:-false} == true ]]; then
+  record T03 "Account-level Block Public Access is fully on" SKIP "SHARED_ACCOUNT=true: not changed in someone else's account; bucket-level BPA is checked by T04"
+elif wanted T03; then
   out=$(aws s3control get-public-access-block --account-id "$ACCOUNT" 2>&1)
   [[ $(echo "$out" | jq '[.PublicAccessBlockConfiguration[]] | all' 2>/dev/null) == true ]] \
     && record T03 "Account-level Block Public Access is fully on" PASS "$out" \
@@ -181,7 +192,9 @@ if wanted T14; then
     || record T14 "DynamoDB table encrypted with the dp-lab-db customer managed key" FAIL "$out"
 fi
 
-if wanted T15; then
+if wanted T15 && [[ ${EBS_MANAGED:-true} == false ]]; then
+  record T15 "EBS encryption by default with alias/dp-lab-ebs" SKIP "EBS default encryption was already on with the account owner's key; left unchanged"
+elif wanted T15; then
   on=$(aws ec2 get-ebs-encryption-by-default --query EbsEncryptionByDefault --output text 2>&1)
   kid=$(aws ec2 get-ebs-default-kms-key-id --query KmsKeyId --output text 2>&1)
   karn=$(aws kms describe-key --key-id "$kid" --query KeyMetadata.Arn --output text 2>&1)

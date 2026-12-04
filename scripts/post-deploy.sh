@@ -8,9 +8,19 @@ load_config
 load_outputs
 
 # --- EBS default encryption (per region) --------------------------------------
-log "EBS: encrypt new volumes by default with alias/dp-lab-ebs"
-aws ec2 enable-ebs-encryption-by-default >/dev/null
-aws ec2 modify-ebs-default-kms-key-id --kms-key-id alias/dp-lab-ebs >/dev/null
+# If someone else already turned it on with their own key, leave theirs alone.
+EBS_ON=$(aws ec2 get-ebs-encryption-by-default --query EbsEncryptionByDefault --output text)
+EBS_KEY=$(aws ec2 get-ebs-default-kms-key-id --query KmsKeyId --output text)
+DP_EBS=$(aws kms describe-key --key-id alias/dp-lab-ebs --query KeyMetadata.Arn --output text)
+if [[ $EBS_ON == True && $EBS_KEY != "$DP_EBS" && $EBS_KEY != alias/aws/ebs && $EBS_KEY != *alias/aws/ebs ]]; then
+  warn "EBS default encryption is already on with another key ($EBS_KEY) - leaving it (T15 will skip)"
+  echo "EBS_MANAGED=false" >> "$OUTPUTS_FILE"
+else
+  log "EBS: encrypt new volumes by default with alias/dp-lab-ebs"
+  aws ec2 enable-ebs-encryption-by-default >/dev/null
+  aws ec2 modify-ebs-default-kms-key-id --kms-key-id alias/dp-lab-ebs >/dev/null
+  grep -q '^EBS_MANAGED=' "$OUTPUTS_FILE" || echo "EBS_MANAGED=true" >> "$OUTPUTS_FILE"
+fi
 
 # --- SecureString parameter (CloudFormation only creates String/StringList) ---
 log "Parameter Store: /dp-lab/app/partner-endpoint as SecureString"
