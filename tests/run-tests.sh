@@ -218,7 +218,10 @@ if wanted T17; then
          --query 'DBInstances[0].{Encrypted:StorageEncrypted,Public:PubliclyAccessible,ParamGroup:DBParameterGroups[0].DBParameterGroupName}' --output json 2>&1)
     pg=$(echo "$db" | jq -r .ParamGroup)
     ssl=$(aws rds describe-db-parameters --db-parameter-group-name "$pg" \
-          --query "Parameters[?ParameterName=='rds.force_ssl'].ParameterValue | [0]" --output text 2>&1)
+          --query "Parameters[?ParameterName=='rds.force_ssl'].ParameterValue" --output text 2>&1 \
+          | tr '\t' '\n' | grep -v -e '^None$' -e '^$' | head -1)
+    # text output applies --query per result page, so "| [0]" printed "None" for
+    # every page without the parameter; keep only the real value.
     out="$db"$'\n'"rds.force_ssl = $ssl"
     [[ $(echo "$db" | jq -r .Encrypted) == true && $(echo "$db" | jq -r .Public) == false && $ssl == 1 ]] \
       && record T17 "RDS: encrypted, not public, TLS forced" PASS "$out" \
